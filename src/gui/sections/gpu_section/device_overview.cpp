@@ -1,8 +1,8 @@
 // Builds the GPU overview panel from a title, image, and labeled fields.
 #include "device_overview.h"
 
-DeviceOverview::DeviceOverview(Backend &backend, QWidget *parent)
-    : QWidget(parent), backend(backend)
+DeviceOverview::DeviceOverview(Backend &backend, int& currentGpuIndex, QWidget *parent)
+    : QWidget(parent), backend(backend), m_currentGpuIndex{currentGpuIndex}
 {
     // Enable stylesheet backgrounds for this custom widget.
     setAttribute(Qt::WA_StyledBackground, true);
@@ -46,13 +46,13 @@ DeviceOverview::DeviceOverview(Backend &backend, QWidget *parent)
 
     connect(saveButton, &QPushButton::clicked, this,
         [this]() {
-            this->backend.storeGpu(*currentGpu);
+            this->backend.storeGpu(this->backend.getAvailableGpus()[m_currentGpuIndex]);
             
     });
 }
 
 void DeviceOverview::updateValues(int gpuPosition){
-    currentGpu = new Gpu(backend.getAvailableGpus()[gpuPosition]);
+    auto* currentGpu = new Gpu(backend.getAvailableGpus()[gpuPosition]);
     vendor->setText(QString::fromStdString(currentGpu->get_vendor()));
     model->setText(QString::fromStdString(currentGpu->get_model()));
     vram->setText(QString::number(currentGpu->get_vramCapacity() / (1024.0 * 1024 * 1024)) + " GiB");

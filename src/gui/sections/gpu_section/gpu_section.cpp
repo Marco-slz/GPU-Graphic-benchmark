@@ -11,7 +11,7 @@ GpuSection::GpuSection(Backend &backend, QWidget *parent)
     header->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     header->setFixedHeight(150);
 
-    gpuOverview = new DeviceOverview(backend, this);
+    gpuOverview = new DeviceOverview(backend, currentGpuIndex, this);
     gpuOverview->setObjectName("gpuOverview");
     gpuOverview->setFixedWidth(500);
     
@@ -34,5 +34,8 @@ GpuSection::GpuSection(Backend &backend, QWidget *parent)
                         "border-color: rgb(10, 81, 186);}");
     
 
+    connect(gpuSelector, &GpuSelector::gpuRequested, this, [this](int index){
+        currentGpuIndex = index;
+    });
     connect(gpuSelector, &GpuSelector::gpuRequested, gpuOverview, &DeviceOverview::updateValues);
 }

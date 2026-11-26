@@ -11,7 +11,7 @@ class DeviceOverview : public QWidget
 {
     Q_OBJECT
   public:
-    DeviceOverview(Backend &backend, QWidget *parent = nullptr);
+    DeviceOverview(Backend &backend, int& currentGpuIndex, QWidget *parent = nullptr);
     void updateValues(int gpuPosition);
   private:
     Backend &backend;
@@ -22,5 +22,5 @@ class DeviceOverview : public QWidget
     QLabel* vram;
     QLabel* baseClock;
     QLabel* unifiedMemory;
-    Gpu* currentGpu = nullptr;
+    int& m_currentGpuIndex;
 };

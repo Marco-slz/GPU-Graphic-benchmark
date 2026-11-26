@@ -32,8 +32,8 @@ qt_add_executable(test
     src/backend/gpu_scanner/gpu_scanner.h
     src/gui/main_window/main_window.cpp
     src/gui/main_window/main_window.h
-    src/gui/image_label.cpp
-    src/gui/image_label.h
+    src/gui/components/image_label.cpp
+    src/gui/components/image_label.h
     src/gui/sidebar/sidebar.cpp
     src/gui/sidebar/sidebar.h
     src/gui/sections/sections.cpp
@@ -60,6 +60,7 @@ target_include_directories(test PRIVATE
     src/gui/sidebar
     src/gui/sections
     src/gui/sections/gpu_section
+    src/gui/components
 )
 
 # Link the GUI and GPU discovery dependencies into the executable.

@@ -20,4 +20,5 @@ class GpuSection : public QWidget
     QLabel *centralImage;
     QVBoxLayout *mainLayout;
     GpuSelector *gpuSelector;
+    int currentGpuIndex = -1;
 };
