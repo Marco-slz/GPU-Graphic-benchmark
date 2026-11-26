@@ -4,9 +4,9 @@
 #include "gpu_selector.h"
 #include "section_header.h"
 #include "backend.h"
+#include "test_parameters.h"
 #include <QPixmap>
 #include <QtWidgets>
-
 // Main content widget for the selected GPU section.
 class GpuSection : public QWidget
 {
@@ -20,5 +20,6 @@ class GpuSection : public QWidget
     QLabel *centralImage;
     QVBoxLayout *mainLayout;
     GpuSelector *gpuSelector;
+    TestParameters *testParameters; 
     int currentGpuIndex = -1;
 };

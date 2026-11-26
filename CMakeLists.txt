@@ -46,6 +46,8 @@ qt_add_executable(test
     src/gui/sections/gpu_section/device_overview.h
     src/gui/sections/gpu_section/section_header.cpp
     src/gui/sections/gpu_section/section_header.h
+    src/gui/sections/gpu_section/test_parameters.h 
+    src/gui/sections/gpu_section/test_parameters.cpp
     resources.qrc
 )
 
