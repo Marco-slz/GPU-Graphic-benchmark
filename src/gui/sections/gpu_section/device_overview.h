@@ -22,4 +22,5 @@ class DeviceOverview : public QWidget
     QLabel* vram;
     QLabel* baseClock;
     QLabel* unifiedMemory;
+    Gpu* currentGpu = nullptr;
 };

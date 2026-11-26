@@ -46,8 +46,7 @@ GpuSelector::GpuSelector(Backend &backend, QWidget *parent)
 
     QPushButton *GpuSelector::addButton(const QString label)
     {
-        // Create an icon-only button and use its tooltip as its accessible
-        // label.
+
         auto *button = new QPushButton(label, this);
         button->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
         button->setStyleSheet("background-color: #6dbdd5");

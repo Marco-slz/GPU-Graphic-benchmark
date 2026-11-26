@@ -10,6 +10,8 @@ class Backend{
         Backend();
         std::vector<Gpu> getAvailableGpus();
         void scanGpus();
+        std::vector<Gpu> getStoredGpus();
+        void storeGpu(Gpu gpu);
     private:
         DatabaseManager database;
         GpuScanner availableGpus;
