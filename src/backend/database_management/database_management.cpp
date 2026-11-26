@@ -74,14 +74,21 @@ std::vector<Gpu> DatabaseManager::getGpus()
 {
     std::vector<Gpu> storedGpus;
     // TODO: add bool unified to the database table before uncommenting the code
-    // QSqlQuery query(db);
-    // query.prepare("SELECT * FROM devices");
-    // query.exec();
-    // while (query.next())
-    // {
-    //     storedGpus.push_back(
-    //         Gpu(query.value("vendor").toString().toStdString(),
-    //             query.value("model").toString().toStdString()));
-    // }
+    QSqlQuery query(db);
+    query.prepare("SELECT devices.vendor, devices.model, "
+        "gpu_properties.clock_speed, gpu_properties.vram_capacity, gpu_properties.unified "
+        "FROM devices "
+        "INNER JOIN gpu_properties "
+        "ON devices.id = gpu_properties.device_id");
+    query.exec();
+    while (query.next())
+    {
+        storedGpus.push_back(
+            Gpu(query.value("vendor").toString().toStdString(),
+                query.value("model").toString().toStdString(),
+                query.value("unified").toBool(),
+                query.value("vram_capacity").toULongLong(),
+                query.value("clock_speed").toULongLong()));
+    }
     return storedGpus;
 }
