@@ -32,44 +32,77 @@ DeviceOverview::DeviceOverview(Backend &backend, int &currentGpuIndex,
     vram = new QLabel("-");
     baseClock = new QLabel("-");
     unifiedMemory = new QLabel("-");
-    // Lay out placeholder values beside the core GPU specification labels.
-    QFormLayout *formLayout = new QFormLayout();
-    formLayout->setAlignment(Qt::AlignTop);
-    formLayout->addRow(tr("&Vendor:"), vendor);
-    formLayout->addRow(tr("&Model:"), model);
-    formLayout->addRow(tr("&VRAM:"), vram);
-    formLayout->addRow(tr("&Base Clock:"), baseClock);
-    formLayout->addRow(tr("&Unified Memory:"), unifiedMemory);
+    gpuName = new QLineEdit();
+    gpuName->setReadOnly(true);
+    gpuDescription = new QTextEdit();
+    gpuDescription->setReadOnly(true);
+    QFormLayout *propertiesLayout = new QFormLayout();
+    propertiesLayout->setAlignment(Qt::AlignTop);
+    propertiesLayout->addRow(tr("&Vendor:"), vendor);
+    propertiesLayout->addRow(tr("&Model:"), model);
+    propertiesLayout->addRow(tr("&VRAM:"), vram);
+    propertiesLayout->addRow(tr("&Base Clock:"), baseClock);
+    propertiesLayout->addRow(tr("&Unified Memory:"), unifiedMemory);
+
+    QFormLayout *inputLayout = new QFormLayout();
+    inputLayout->setAlignment(Qt::AlignTop | Qt::AlignRight);
+    inputLayout->addRow(tr("Name:"), gpuName);
+    inputLayout->addRow(tr("Description:"), gpuDescription);
+
+    auto *formsLayout = new QHBoxLayout();
+    formsLayout->addLayout(propertiesLayout);
+    formsLayout->addLayout(inputLayout);
 
     mainLayout->addLayout(headerLayout, 1);
     mainLayout->addWidget(gpuImage, 20, Qt::AlignTop);
-    mainLayout->addLayout(formLayout, 100);
-    mainLayout->setAlignment(formLayout, Qt::AlignTop);
+    mainLayout->addLayout(formsLayout, 100);
+    mainLayout->setAlignment(propertiesLayout, Qt::AlignTop);
     this->setStyleSheet("#titleLabel { font-size: 20px}");
 
-    connect(saveButton, &QPushButton::clicked, this,
-            [this]()
+    connect(
+        saveButton, &QPushButton::clicked, this,
+        [this]()
+        {
+            try
             {
-                try
-                {
-                    this->backend.storeGpu(
-                        this->backend.getAvailableGpus()[m_currentGpuIndex]);
+                Gpu gpu = this->backend.getAvailableGpus()[m_currentGpuIndex];
+                gpu.set_name(gpuName->text().toStdString());
+                gpu.set_description(
+                    gpuDescription->toPlainText().toStdString());
+                this->backend.storeGpu(gpu);
 
-                    MessageDialog::showInfo(this, "Message",
-                                            "The GPU was succesfully saved.");
-                }
+                MessageDialog::showInfo(this, "Message",
+                                        "The GPU was succesfully saved.");
 
-                catch (const std::runtime_error &e)
-                {
-                    MessageDialog::showInfo(this, "Message",
-                                            "Could not save the GPU.");
-                }
-            });
+                saveButton->setEnabled(false);
+                gpuName->setReadOnly(true);
+                gpuDescription->setReadOnly(true);
+            }
+            catch (const std::runtime_error &e)
+            {
+                MessageDialog::showInfo(
+                    this, "Message",
+                    QString("Could not save the GPU: %1").arg(e.what()));
+            }
+            catch (const std::invalid_argument &e)
+            {
+                MessageDialog::showInfo(
+                    this, "Error",
+                    "invalid input\n"
+                    "Name is required and must be shorter than 50 characters. "
+                    "Description is required and must be shorter than 500 "
+                    "characters.");
+            }
+        });
 }
 
 void DeviceOverview::updateValues(int gpuPosition)
 {
+    gpuName->clear();
+    gpuDescription->clear();
     saveButton->setEnabled(true);
+    gpuName->setReadOnly(false);
+    gpuDescription->setReadOnly(false);
     auto *currentGpu = new Gpu(backend.getAvailableGpus()[gpuPosition]);
     vendor->setText(QString::fromStdString(currentGpu->get_vendor()));
     model->setText(QString::fromStdString(currentGpu->get_model()));

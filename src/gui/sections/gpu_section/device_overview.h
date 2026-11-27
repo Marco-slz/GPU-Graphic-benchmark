@@ -24,4 +24,6 @@ class DeviceOverview : public QWidget
     QLabel* unifiedMemory;
     int& m_currentGpuIndex;
     QPushButton* saveButton;
+    QLineEdit* gpuName;
+    QTextEdit* gpuDescription;
 };

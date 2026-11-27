@@ -1,6 +1,8 @@
 CREATE TABLE IF NOT EXISTS devices(
     id INTEGER PRIMARY KEY,
     device_type TEXT NOT NULL CHECK(device_type in ('GPU')),
+    device_name TEXT NOT NULL UNIQUE,
+    device_description TEXT DEFAULT '',
     model INTEGER,
     vendor INTEGER
 

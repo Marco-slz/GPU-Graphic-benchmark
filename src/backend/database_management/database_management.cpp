@@ -61,18 +61,22 @@ void DatabaseManager::storeGpu(const Gpu &gpu)
 {
     if (!db.transaction())
     {
+        db.rollback();
         throw std::runtime_error("Could not start transaction: " +
                                  db.lastError().text().toStdString());
     }
     QSqlQuery query(db);
-    query.prepare("INSERT INTO devices(device_type, model, vendor) "
-                  "VALUES(:device_type, :model, :vendor)");
+    query.prepare("INSERT INTO devices(device_type, device_name, device_description, model, vendor) "
+                  "VALUES(:device_type, :device_name, :device_description, :model, :vendor)");
 
     query.bindValue(":device_type", "GPU");
+    query.bindValue(":device_name", QString::fromStdString(gpu.get_name()));
+    query.bindValue(":device_description", QString::fromStdString(gpu.get_description()));
     query.bindValue(":model", QString::fromStdString(gpu.get_model()));
     query.bindValue(":vendor", QString::fromStdString(gpu.get_vendor()));
     if (!query.exec())
     {
+        db.rollback();
         throw std::runtime_error("Could not store GPU: " +
                                  query.lastError().text().toStdString());
     }
@@ -86,11 +90,13 @@ void DatabaseManager::storeGpu(const Gpu &gpu)
     query.bindValue(":vram_capacity", gpu.get_vramCapacity());
     if (!query.exec())
     {
+        db.rollback();
         throw std::runtime_error("Could not store GPU properties: " +
                                  query.lastError().text().toStdString());
     }
     if (!db.commit())
     {
+        db.rollback();
         throw std::runtime_error("Could not commit GPU data: " +
                                  db.lastError().text().toStdString());
     }

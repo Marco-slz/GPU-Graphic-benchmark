@@ -21,6 +21,8 @@ int main(int argc, char *argv[])
         "Sidebar#sidebar {background-color: rgba(58, 60, 63, 0.56)}"
         "Sidebar QPushButton {background-color: rgb(169, 171, 173)}"
         "QLabel{color : rgb(241, 245, 249)}"
+        "QTextEdit { background-color: white; color: black; }"
+        "QLineEdit { background-color: white; color: black; }"
         // "*{"
         // "background-color: rgba(58, 60, 63, 0.56);"
         // "border-width: 1px;"
