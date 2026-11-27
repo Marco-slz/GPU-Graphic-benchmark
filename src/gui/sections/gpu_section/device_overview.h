@@ -23,4 +23,5 @@ class DeviceOverview : public QWidget
     QLabel* baseClock;
     QLabel* unifiedMemory;
     int& m_currentGpuIndex;
+    QPushButton* saveButton;
 };
