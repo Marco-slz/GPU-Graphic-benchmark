@@ -12,6 +12,7 @@ class ImageLabel : public QLabel
     {
         m_image = pixmap;
         updateImage();
+        // updateGeometry();
     }
 
   private:

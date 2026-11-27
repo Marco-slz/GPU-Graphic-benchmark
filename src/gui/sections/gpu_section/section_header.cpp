@@ -1,15 +1,16 @@
 // Builds the GPU details heading from labels, icons, and nested layouts.
 #include "section_header.h"
 
-Header::Header(QString gpuName, QString vendorLogo)
-    : m_gpuName{gpuName}, m_vendorLogo{vendorLogo}
+
+Header::Header(Backend &backend, int& currentGpuIndex, QWidget *parent)
+    : QWidget(parent), backend(backend), m_currentGpuIndex{currentGpuIndex}
 {
     // Permit the widget's background to be styled through Qt stylesheets.
     setAttribute(Qt::WA_StyledBackground, true);
 
     auto *mainLayout = new QHBoxLayout(this);
 
-    auto *rightLayout = new QVBoxLayout();
+    rightLayout = new QVBoxLayout();
     auto *leftLayout = new QVBoxLayout();
 
     // Create labels and image widgets for the heading's content.
@@ -17,14 +18,14 @@ Header::Header(QString gpuName, QString vendorLogo)
     titleLabel->setObjectName("titleLabel");
     auto *descriptionLabel = new QLabel(m_description);
     descriptionLabel->setObjectName("descriptionLabel");
-    auto *gpuNameLabel = new QLabel(m_gpuName);
-    gpuNameLabel->setObjectName("gpuNameLabel");
+    m_gpuName = new QLabel("");
+    m_gpuName->setObjectName("gpuName");
     auto *sectionIcon = new ImageLabel(this);
     sectionIcon->setImagePixmap(QPixmap(m_sectionIcon));
     sectionIcon->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
-    auto *vendorLogoLabel = new ImageLabel();
-    vendorLogoLabel->setImagePixmap(QPixmap(m_vendorLogo));
 
+    m_vendorLogo = new ImageLabel();
+    m_vendorLogo->setImagePixmap(QPixmap(""));
     // Place the section icon beside left-aligned text and right-aligned
     // branding.
     mainLayout->addWidget(sectionIcon, 1);
@@ -36,10 +37,30 @@ Header::Header(QString gpuName, QString vendorLogo)
     leftLayout->addWidget(titleLabel, 1, Qt::AlignLeft | Qt::AlignTop);
     leftLayout->addWidget(descriptionLabel, 2, Qt::AlignLeft | Qt::AlignTop);
 
-    rightLayout->addWidget(vendorLogoLabel, 1, Qt::AlignRight | Qt::AlignTop);
-    rightLayout->addWidget(gpuNameLabel, 3, Qt::AlignRight | Qt::AlignTop);
+    rightLayout->addWidget(m_vendorLogo, 1);
+    rightLayout->addWidget(m_gpuName, 3);
 
     this->setStyleSheet("#titleLabel { font-size: 40px}"
-                        "#gpuNameLabel {font-size: 20px}"
+                        "#gpuName {font-size: 20px}"
                         "#descriptionLabel {font-size: 15px}");
+}
+
+void Header::updateValues(int gpuPosition){
+
+    auto* currentGpu = new Gpu(backend.getAvailableGpus()[gpuPosition]);
+    m_gpuName->setText(QString::fromStdString(currentGpu->get_model()));
+
+    std::string gpuVendor = currentGpu->get_vendor();
+    std::transform(gpuVendor.begin(), gpuVendor.end(), gpuVendor.begin(),
+    [](unsigned char c) {
+        return std::tolower(c);
+    });
+    for(std::string logo : logos){
+        if(gpuVendor.find(logo) != std::string::npos){
+            m_vendorLogo->setImagePixmap(QPixmap(QString(":/images/") + QString::fromStdString(logo)));
+            break;
+        }
+    }
+    rightLayout->setStretchFactor(m_vendorLogo, 100);
+    rightLayout->setStretchFactor(m_gpuName, 1);
 }

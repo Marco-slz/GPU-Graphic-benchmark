@@ -105,7 +105,7 @@ void GpuScanner::scan()
         {
             throw std::runtime_error("Failed to retrieve OpenCL platforms.");
         }
-        gpus.push_back({gpuModel, gpuVendor, (unified == CL_TRUE), vram, clockSpeed});
+        gpus.push_back({gpuVendor, gpuModel, (unified == CL_TRUE), vram, clockSpeed});
     }
 }
 

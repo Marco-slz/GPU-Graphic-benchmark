@@ -11,6 +11,11 @@
         <file alias="background">assets/images/background.png</file>
         <file alias="nvidia">assets/images/nvidia-logo.png</file>
         <file alias="gpuImage">assets/images/Untitled design-5.png</file>
+        <file alias="apple">assets/images/apple-com-logo-dark.png</file>
+        <file alias="amd">assets/images/amd-white-1024.png</file>
+        <file alias="samsung">assets/images/005930.KS_BIG.D.png</file>
+        <file alias="qualcomm">assets/images/QCOM_BIG.png</file>
+        <file alias="intel">assets/images/intel-logo-white.png</file>
     </qresource>
     <qresource prefix="/models">
         <file alias="gpu-model">assets/models/graphics-card-with-fans.glb</file>
