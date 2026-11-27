@@ -8,12 +8,12 @@
 class Backend{
     public:
         Backend();
-        std::vector<Gpu> getAvailableGpus();
+        const std::vector<Gpu>& getAvailableGpus();
         void scanGpus();
-        std::vector<Gpu> getStoredGpus();
+        std::vector<Gpu> getStoredGpus(); 
         void storeGpu(Gpu gpu);
     private:
         DatabaseManager database;
-        GpuScanner availableGpus;
+        std::vector <Gpu> availableGpus;
         std::vector <Gpu> storedGpus;
 };

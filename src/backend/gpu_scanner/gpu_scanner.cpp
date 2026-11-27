@@ -1,10 +1,8 @@
 #include "gpu_scanner.h"
 
-GpuScanner::GpuScanner() { scan(); }
-
-void GpuScanner::scan()
+void scan(std::vector<Gpu>& availableGpus)
 {
-    gpus.clear();
+    availableGpus.clear();
     // Gather devices across each OpenCL platform before reading their
     // properties.
     cl_int success;
@@ -105,10 +103,6 @@ void GpuScanner::scan()
         {
             throw std::runtime_error("Failed to retrieve OpenCL platforms.");
         }
-        gpus.push_back({gpuVendor, gpuModel, (unified == CL_TRUE), vram, clockSpeed});
+        availableGpus.push_back({gpuVendor, gpuModel, (unified == CL_TRUE), vram, clockSpeed});
     }
 }
-
-Gpu GpuScanner::operator[](int index) { return gpus[index]; }
-
-std::vector<Gpu> GpuScanner::getGpus() { return gpus; }

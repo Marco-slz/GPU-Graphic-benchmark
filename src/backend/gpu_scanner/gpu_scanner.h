@@ -6,14 +6,6 @@
 #include <vector>
 #include <stdexcept>
 
-class GpuScanner{
-    public:
-        GpuScanner();
-        void scan();
-        Gpu operator [](int index);
-        std::vector<Gpu> getGpus();
-    private:
-        std::vector<Gpu> gpus;
-};
-// Return the GPUs found across all available OpenCL platforms.
 
+// Return the GPUs found across all available OpenCL platforms.
+void scan(std::vector<Gpu>& availableGpus);
