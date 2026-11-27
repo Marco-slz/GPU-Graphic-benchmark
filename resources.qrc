@@ -5,7 +5,7 @@
         <file alias="gpu">assets/icons/gpu.svg</file>
         <file alias="cpu">assets/icons/cpu.png</file>
         <file alias="exit">assets/icons/exit.svg</file>
-        <file alias="storage">assets/icons/storage.svg</file>
+        <file alias="storage">assets/icons/hard-drives.svg</file>
     </qresource>
     <qresource prefix="/images">
         <file alias="background">assets/images/background.png</file>

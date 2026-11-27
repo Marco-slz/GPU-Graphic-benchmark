@@ -9,7 +9,7 @@ Sidebar::Sidebar(QWidget *parent) : QWidget(parent)
     setFixedWidth(76);
     // Create icon buttons and arrange them vertically.
     auto *gpu_button = addButtons(":/icons/gpu", "GPUs");
-    auto *settings_button = addButtons(":/icons/settings", "Settings");
+    auto *settings_button = addButtons(":/icons/storage", "Stored GPUs");
     auto *statistics_button = addButtons(":/icons/statistics", "Statistics");
     auto *exit_button = addButtons(":/icons/exit", "Exit");
     auto *layout = new QVBoxLayout(this);
