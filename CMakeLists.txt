@@ -34,6 +34,7 @@ qt_add_executable(test
     src/gui/main_window/main_window.h
     src/gui/components/image_label.cpp
     src/gui/components/image_label.h
+    src/gui/components/message_dialog.h
     src/gui/sidebar/sidebar.cpp
     src/gui/sidebar/sidebar.h
     src/gui/sections/sections.cpp

@@ -16,6 +16,7 @@
         <file alias="samsung">assets/images/005930.KS_BIG.D.png</file>
         <file alias="qualcomm">assets/images/QCOM_BIG.png</file>
         <file alias="intel">assets/images/intel-logo-white.png</file>
+        <file alias="dialog-background">assets/images/Image.jpeg</file>
     </qresource>
     <qresource prefix="/models">
         <file alias="gpu-model">assets/models/graphics-card-with-fans.glb</file>
