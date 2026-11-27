@@ -1,5 +1,5 @@
 #include "gpu_selector.h"
-
+#include "message_dialog.h"
 GpuSelector::GpuSelector(Backend &backend, QWidget *parent)
     : QWidget(parent), backend(backend)
 {
@@ -8,8 +8,8 @@ GpuSelector::GpuSelector(Backend &backend, QWidget *parent)
     auto *scanButton = addButton("Scan");
 
     auto *scrollArea = new QScrollArea();
-    //scrollArea->setBackgroundRole(QPalette::Dark);
-    scrollArea->setStyleSheet("background: transparent; border: none;");    
+    // scrollArea->setBackgroundRole(QPalette::Dark);
+    scrollArea->setStyleSheet("background: transparent; border: none;");
     scrollArea->viewport()->setStyleSheet("background: transparent;");
 
     scrollArea->setWidgetResizable(true);
@@ -20,36 +20,41 @@ GpuSelector::GpuSelector(Backend &backend, QWidget *parent)
     layout->addWidget(scrollArea, 10);
 
     connect(scanButton, &QPushButton::clicked, this,
-            [this]() {
+            [this]()
+            {
                 this->backend.scanGpus();
                 updateValues(this->backend.getAvailableGpus());
+                if (this->backend.getAvailableGpus().empty())
+                {
+                    MessageDialog::showInfo(this, "Message",
+                                            "There are not available GPUs");
+                }
             });
 }
-    void GpuSelector::updateValues(const std::vector<Gpu> &labels)
-    {
-        for (size_t i = 0; i < availableGpus.size(); i++)
-        {
-            innerAreaLayout->removeWidget(availableGpus[i]);
-            availableGpus[i]->deleteLater();
-        }
-        availableGpus.clear();
-        for (size_t i = 0; i < labels.size(); i++)
-        {
-            auto *button =
-                addButton(QString::fromStdString(labels[i].get_model()));
-            availableGpus.push_back(button);
-            connect(button, &QPushButton::clicked, this, [this, i]() {
-                emit gpuRequested(static_cast<int>(i));
-            });
-        }
-    }
 
-    QPushButton *GpuSelector::addButton(const QString label)
+void GpuSelector::updateValues(const std::vector<Gpu> &labels)
+{
+    for (size_t i = 0; i < availableGpus.size(); i++)
     {
-
-        auto *button = new QPushButton(label, this);
-        button->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
-        button->setStyleSheet("background-color: #6dbdd5");
-        innerAreaLayout->addWidget(button);
-        return button;
+        innerAreaLayout->removeWidget(availableGpus[i]);
+        availableGpus[i]->deleteLater();
     }
+    availableGpus.clear();
+    for (size_t i = 0; i < labels.size(); i++)
+    {
+        auto *button = addButton(QString::fromStdString(labels[i].get_model()));
+        availableGpus.push_back(button);
+        connect(button, &QPushButton::clicked, this,
+                [this, i]() { emit gpuRequested(static_cast<int>(i)); });
+    }
+}
+
+QPushButton *GpuSelector::addButton(const QString label)
+{
+
+    auto *button = new QPushButton(label, this);
+    button->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+    button->setStyleSheet("background-color: #6dbdd5");
+    innerAreaLayout->addWidget(button);
+    return button;
+}

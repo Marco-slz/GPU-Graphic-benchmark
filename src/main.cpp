@@ -1,16 +1,16 @@
 
 // Application entry point: configure Qt, construct the main window, and run its
 // event loop.
+#include "backend.h"
+#include "database_management.h"
 #include "gpu_scanner.h"
 #include "main_window.h"
-#include "database_management.h"
-#include "backend.h"
 #include <QtWidgets>
-#include<iostream>
+#include <iostream>
 
 int main(int argc, char *argv[])
 {
-    
+
     // Create the GUI application and apply the shared visual theme.
     QApplication a(argc, argv);
     Backend backend;
@@ -34,6 +34,3 @@ int main(int argc, char *argv[])
 
     return a.exec();
 }
-
-
-

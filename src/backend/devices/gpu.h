@@ -3,9 +3,6 @@
 
 // GPU model extending a device identity with graphics hardware specifications.
 class Gpu : public Device
-// TODO: Add remaining data members
-//       Add vector of tests of type Test
-//       Implement Test Class
 {
   public:
     Gpu(std::string vendor, std::string model, bool unifiedMemory, unsigned long long vramCapacity = 0,
