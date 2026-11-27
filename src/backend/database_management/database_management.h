@@ -7,7 +7,7 @@ class DatabaseManager{
     public:
         DatabaseManager();
         void storeGpu(const Gpu &gpu);
-       std::vector <Gpu> getGpus();
+        void getStoredGpus(std::vector <Gpu>& storedGpus);
     private:
        bool initializeDatabase();
        QSqlDatabase db;

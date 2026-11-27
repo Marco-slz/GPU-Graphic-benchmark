@@ -3,18 +3,19 @@
 Backend::Backend(){
 
     scan(availableGpus);
-    storedGpus = database.getGpus();
+    database.getStoredGpus(storedGpus);
 
 }
 
 const std::vector<Gpu>& Backend::getAvailableGpus(){
     return availableGpus;
 }
-std::vector<Gpu> Backend::getStoredGpus(){
-    storedGpus = database.getGpus();
+const std::vector<Gpu>& Backend::getStoredGpus(){
+    database.getStoredGpus(storedGpus);
     return storedGpus;
 }
-void Backend::storeGpu(Gpu gpu){
+
+void Backend::storeGpu(const Gpu& gpu){
     database.storeGpu(gpu);
 }
 void Backend::scanGpus(){

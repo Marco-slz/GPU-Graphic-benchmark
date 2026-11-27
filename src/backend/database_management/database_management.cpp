@@ -96,10 +96,9 @@ void DatabaseManager::storeGpu(const Gpu &gpu)
     }
 }
 
-std::vector<Gpu> DatabaseManager::getGpus()
+void DatabaseManager::getStoredGpus(std::vector<Gpu> &storedGpus)
 {
-    std::vector<Gpu> storedGpus;
-    
+
     QSqlQuery query(db);
     if (!query.prepare(
             "SELECT devices.vendor, devices.model, "
@@ -125,5 +124,4 @@ std::vector<Gpu> DatabaseManager::getGpus()
                                  query.value("vram_capacity").toULongLong(),
                                  query.value("clock_speed").toULongLong()));
     }
-    return storedGpus;
 }
