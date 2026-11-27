@@ -3,7 +3,6 @@
 Backend::Backend(){
 
     availableGpus = GpuScanner();
-    database = DatabaseManager();
     storedGpus = database.getGpus();
 
 }

@@ -6,7 +6,7 @@
 class DatabaseManager{
     public:
         DatabaseManager();
-        void storeGpu(Gpu gpu);
+        void storeGpu(const Gpu &gpu);
        std::vector <Gpu> getGpus();
     private:
        bool initializeDatabase();
