@@ -24,11 +24,11 @@ DeviceOverview::DeviceOverview(Backend &backend, int& currentGpuIndex, QWidget *
     headerLayout->addWidget(saveButton);
     
 
-    model = new QLabel("");
-    vendor = new QLabel("");
-    vram = new QLabel("");
-    baseClock = new QLabel("");
-    unifiedMemory = new QLabel("");
+    model = new QLabel("-");
+    vendor = new QLabel("-");
+    vram = new QLabel("-");
+    baseClock = new QLabel("-");
+    unifiedMemory = new QLabel("-");
     // Lay out placeholder values beside the core GPU specification labels.
     QFormLayout *formLayout = new QFormLayout(this);
     formLayout->setAlignment(Qt::AlignTop);
