@@ -55,6 +55,7 @@ QPushButton *GpuSelector::addButton(const QString label)
     auto *button = new QPushButton(label, this);
     button->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     button->setStyleSheet("background-color: #6dbdd5");
+    button->setMinimumSize(120, 40);
     innerAreaLayout->addWidget(button);
     return button;
 }

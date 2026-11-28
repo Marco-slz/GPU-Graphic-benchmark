@@ -14,6 +14,7 @@ TestParameters::TestParameters(Backend &backend, QWidget *parent)
     auto *titleLabel = new QLabel(m_title);
     auto *testButton = new QPushButton("Test");
     testButton->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+    testButton->setMinimumSize(120, 40);
     testButton->setStyleSheet("background-color: #6dbdd5");
     titleLabel->setObjectName("titleLabel");
 

@@ -19,6 +19,7 @@ DeviceOverview::DeviceOverview(Backend &backend, int &currentGpuIndex,
     saveButton->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     saveButton->setStyleSheet("background-color: #6dbdd5");
     saveButton->setEnabled(false);
+    saveButton->setMinimumSize(120, 40);
     titleLabel->setObjectName("titleLabel");
     auto *gpuImage = new ImageLabel();
     gpuImage->setImagePixmap(QPixmap(m_gpuImage));

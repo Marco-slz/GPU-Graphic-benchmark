@@ -5,7 +5,7 @@ StoredGpuSelector::StoredGpuSelector(Backend &backend, QWidget *parent)
 {
     innerArea = new QWidget(this);
     innerAreaLayout = new QHBoxLayout(innerArea);
-    auto *scanButton = addButton("Scan");
+    auto *searchButton = addButton("Search");
 
     auto *scrollArea = new QScrollArea();
     // scrollArea->setBackgroundRole(QPalette::Dark);
@@ -16,10 +16,10 @@ StoredGpuSelector::StoredGpuSelector(Backend &backend, QWidget *parent)
     scrollArea->setWidget(innerArea);
 
     layout = new QHBoxLayout(this);
-    layout->addWidget(scanButton);
+    layout->addWidget(searchButton);
     layout->addWidget(scrollArea, 10);
 
-    connect(scanButton, &QPushButton::clicked, this,
+    connect(searchButton, &QPushButton::clicked, this,
             [this]()
             {
                 updateValues(this->backend.getStoredGpus());
@@ -41,7 +41,7 @@ void StoredGpuSelector::updateValues(const std::vector<Gpu> &labels)
     availableGpus.clear();
     for (size_t i = 0; i < labels.size(); i++)
     {
-        auto *button = addButton(QString::fromStdString(labels[i].get_model()));
+        auto *button = addButton(QString::fromStdString(labels[i].get_name()));
         availableGpus.push_back(button);
         connect(button, &QPushButton::clicked, this,
                 [this, i]() { emit gpuRequested(static_cast<int>(i)); });
@@ -54,6 +54,7 @@ QPushButton *StoredGpuSelector::addButton(const QString label)
     auto *button = new QPushButton(label, this);
     button->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     button->setStyleSheet("background-color: #6dbdd5");
+    button->setMinimumSize(120, 40);
     innerAreaLayout->addWidget(button);
     return button;
 }

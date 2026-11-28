@@ -20,7 +20,7 @@ class StoredHeader : public QWidget
 
   private:
     std::vector<std::string> logos{"apple", "nvidia", "amd", "intel", "qualcomm", "samsung"};
-    const QString m_title = "GPU Details";
+    const QString m_title = "Stored GPU Details";
     const QString m_sectionIcon = ":/icons/cpu";
     const QString m_description = "Properties, performance, and test results.";
     QLabel* m_gpuName;
