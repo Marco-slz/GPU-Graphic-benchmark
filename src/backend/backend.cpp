@@ -22,3 +22,7 @@ void Backend::storeGpu(const Gpu& gpu){
 void Backend::scanGpus(){
     scan(availableGpus);
 }
+
+void Backend::deleteGpu(const Gpu& gpu ){
+    database.deleteGpu(gpu);
+}

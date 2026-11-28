@@ -12,6 +12,7 @@ class Backend{
         void scanGpus();
         const std::vector<Gpu>& getStoredGpus(); 
         void storeGpu(const Gpu& gpu);
+        void deleteGpu(const Gpu& gpu);
     private:
         DatabaseManager database;
         std::vector <Gpu> availableGpus;

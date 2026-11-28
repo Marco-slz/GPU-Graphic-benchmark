@@ -11,6 +11,8 @@ class Device
     Device(std::string vendor, std::string model);
     Device(std::string vendor, std::string model, std::string name,
            std::string description);
+    Device(int id, std::string vendor, std::string model, std::string name,
+           std::string description);
     int get_id() const;
     std::string get_model() const;
     std::string get_vendor() const;

@@ -15,20 +15,23 @@ StoredDeviceOverview::StoredDeviceOverview(Backend &backend,
     // Prepare the panel title and illustrative GPU image.
     auto *headerLayout = new QHBoxLayout();
     auto *titleLabel = new QLabel(m_title);
-
+    deleteButton = new QPushButton("Delete");
+    deleteButton->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+    deleteButton->setStyleSheet("background-color: #6dbdd5");
+    deleteButton->setMinimumSize(120, 40);
     titleLabel->setObjectName("titleLabel");
     auto *gpuImage = new ImageLabel();
     gpuImage->setImagePixmap(QPixmap(m_gpuImage));
     gpuImage->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 
     headerLayout->addWidget(titleLabel);
-
-    model = new QLabel("-");
-    vendor = new QLabel("-");
-    vram = new QLabel("-");
-    baseClock = new QLabel("-");
-    unifiedMemory = new QLabel("-");
-    gpuName = new QLabel("-");
+    headerLayout->addWidget(deleteButton);
+    model = new QLabel();
+    vendor = new QLabel();
+    vram = new QLabel();
+    baseClock = new QLabel();
+    unifiedMemory = new QLabel();
+    gpuName = new QLabel();
     gpuDescription = new QTextEdit();
     gpuDescription->setReadOnly(true);
 
@@ -54,11 +57,45 @@ StoredDeviceOverview::StoredDeviceOverview(Backend &backend,
     mainLayout->addLayout(formsLayout, 100);
     mainLayout->setAlignment(propertiesLayout, Qt::AlignTop);
     this->setStyleSheet("#titleLabel { font-size: 20px}");
+
+    connect(
+        deleteButton, &QPushButton::clicked, this,
+        [this]()
+        {
+            try
+            {
+                Gpu gpu = this->backend.getStoredGpus()[m_currentGpuIndex];
+                
+                this->backend.deleteGpu(gpu);
+                reset();
+                emit gpuDeleted();
+                MessageDialog::showInfo(this, "Message",
+                                        "The GPU was succesfully deleted.");
+
+
+            }
+            catch (const std::runtime_error &e)
+            {
+                MessageDialog::showInfo(
+                    this, "Message",
+                    QString("Could not save the GPU: %1").arg(e.what()));
+            }
+            catch (const std::invalid_argument &e)
+            {
+                MessageDialog::showInfo(
+                    this, "Error",
+                    "invalid input\n"
+                    "Name is required and must be shorter than 50 characters. "
+                    "Description is required and must be shorter than 500 "
+                    "characters.");
+            }
+        });
+    reset();
 }
 
 void StoredDeviceOverview::updateValues(int gpuPosition)
 {
-
+    deleteButton->setEnabled(true);
     auto *currentGpu = new Gpu(backend.getStoredGpus()[gpuPosition]);
     vendor->setText(QString::fromStdString(currentGpu->get_vendor()));
     model->setText(QString::fromStdString(currentGpu->get_model()));
@@ -71,4 +108,16 @@ void StoredDeviceOverview::updateValues(int gpuPosition)
     gpuName->setText(QString::fromStdString(currentGpu->get_name()));
     gpuDescription->setPlainText(
         QString::fromStdString(currentGpu->get_description()));
+}
+
+void StoredDeviceOverview::reset(){
+    deleteButton->setEnabled(false);
+    gpuDescription->setReadOnly(true);
+    vendor->setText("-");
+    model->setText("-");
+    vram->setText("-");
+    baseClock->setText("-");
+    unifiedMemory->setText("-");
+    gpuName->setText("-");
+    gpuDescription->setPlainText("-");
 }

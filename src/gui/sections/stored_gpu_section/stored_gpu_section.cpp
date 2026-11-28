@@ -1,5 +1,6 @@
 // Builds and styles the GPU section's header and overview panel.
 #include "stored_gpu_section.h"
+#include "message_dialog.h"
 
 StoredGpuSection::StoredGpuSection(Backend &backend, QWidget *parent)
     : QWidget{parent}, backend(backend)
@@ -49,4 +50,7 @@ StoredGpuSection::StoredGpuSection(Backend &backend, QWidget *parent)
     });
     connect(gpuSelector, &StoredGpuSelector::gpuRequested, gpuOverview, &StoredDeviceOverview::updateValues);
     connect(gpuSelector, &StoredGpuSelector::gpuRequested, header, &StoredHeader::updateValues);
+    connect(gpuOverview, &StoredDeviceOverview::gpuDeleted, this, [this](){
+        gpuSelector->updateValues(this->backend.getStoredGpus());
+    });
 }

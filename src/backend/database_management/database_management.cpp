@@ -110,7 +110,7 @@ void DatabaseManager::getStoredGpus(std::vector<Gpu> &storedGpus)
 
     QSqlQuery query(db);
     if (!query.prepare(
-            "SELECT devices.vendor, devices.model, devices.device_name, devices.device_description, "
+            "SELECT devices.id, devices.vendor, devices.model, devices.device_name, devices.device_description, "
             "gpu_properties.clock_speed, gpu_properties.vram_capacity, "
             "gpu_properties.unified "
             "FROM devices "
@@ -127,12 +127,58 @@ void DatabaseManager::getStoredGpus(std::vector<Gpu> &storedGpus)
     }
     while (query.next())
     {
-        storedGpus.push_back(Gpu(query.value("device_name").toString().toStdString(),
+        storedGpus.push_back(Gpu(query.value("id").toInt(),
+                                query.value("device_name").toString().toStdString(),
                                 query.value("device_description").toString().toStdString(),
                                 query.value("vendor").toString().toStdString(),
                                 query.value("model").toString().toStdString(),
                                 query.value("unified").toBool(),
                                 query.value("vram_capacity").toULongLong(),
                                 query.value("clock_speed").toULongLong()));
+    }
+}
+
+void DatabaseManager::deleteGpu(const Gpu& gpu)
+{
+    if (!db.transaction()) {
+        throw std::runtime_error(
+            "Could not start transaction: " +
+            db.lastError().text().toStdString()
+        );
+    }
+
+    QSqlQuery query(db);
+    const int id = gpu.get_id();
+
+    query.prepare(
+        "DELETE FROM gpu_properties "
+        "WHERE device_id = :id"
+    );
+    query.bindValue(":id", id);
+
+    if (!query.exec()) {
+        const auto error = query.lastError().text().toStdString();
+        db.rollback();
+        throw std::runtime_error("Could not delete GPU properties: " + error);
+    }
+
+    query.prepare("DELETE FROM devices WHERE id = :id");
+    query.bindValue(":id", id);
+
+    if (!query.exec()) {
+        const auto error = query.lastError().text().toStdString();
+        db.rollback();
+        throw std::runtime_error("Could not delete GPU: " + error);
+    }
+
+    if (query.numRowsAffected() == 0) {
+        db.rollback();
+        throw std::runtime_error("GPU was not found.");
+    }
+
+    if (!db.commit()) {
+        const auto error = db.lastError().text().toStdString();
+        db.rollback();
+        throw std::runtime_error("Could not commit GPU deletion: " + error);
     }
 }
