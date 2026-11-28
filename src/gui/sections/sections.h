@@ -1,20 +1,26 @@
-// Declares the stacked container used to switch between main content sections.
 #pragma once
 #include "gpu_section.h"
 #include "stored_gpu_section.h"
 #include "backend.h"
 #include <QtWidgets>
 
-// Manages section pages and exposes a method to select one by index.
+/**
+ * Stacked host for the available-GPU and stored-GPU pages. The page indexes used by
+ * changeSection must match the order in which the pages are added.
+ */
 class Sections : public QStackedWidget
 {
     Q_OBJECT
   public:
+    /// Constructs both page widgets with the borrowed Backend reference.
     Sections(Backend &backend, QWidget *parent = nullptr);
+    /// Selects the stacked page at the supplied index.
     void changeSection(int section);
 
   private:
     Backend &backend;
+    /// Page at stack index zero for discovered hardware.
     GpuSection *availableGpu;
+    /// Page at stack index one for persisted hardware.
     StoredGpuSection* storedGpu;
 };

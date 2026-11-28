@@ -1,6 +1,7 @@
 #include "gpu.h"
 
-// Construct a GPU from the properties currently supplied by the scanner.
+// Forward shared identity to Device and initialize only the GPU-specific hardware
+// properties for a scanner-created record.
 Gpu::Gpu(std::string vendor, std::string model, bool unifiedMemory,
          unsigned long long vramCapacity, unsigned long long clockSpeed)
     : Device{vendor, model}, m_vramCapacity{vramCapacity},

@@ -1,4 +1,3 @@
-// Builds the GPU overview panel from a title, image, and labeled fields.
 #include "stored_device_overview.h"
 #include "message_dialog.h"
 
@@ -7,12 +6,10 @@ StoredDeviceOverview::StoredDeviceOverview(Backend &backend,
                                            QWidget *parent)
     : QWidget(parent), backend(backend), m_currentGpuIndex{currentGpuIndex}
 {
-    // Enable stylesheet backgrounds for this custom widget.
     setAttribute(Qt::WA_StyledBackground, true);
 
     auto *mainLayout = new QVBoxLayout(this);
 
-    // Prepare the panel title and illustrative GPU image.
     auto *headerLayout = new QHBoxLayout();
     auto *titleLabel = new QLabel(m_title);
     deleteButton = new QPushButton("Delete");
@@ -64,10 +61,14 @@ StoredDeviceOverview::StoredDeviceOverview(Backend &backend,
         {
             try
             {
+                // Copy the selected record before deletion so the backend receives its persistent ID.
                 Gpu gpu = this->backend.getStoredGpus()[m_currentGpuIndex];
                 
+                // The backend removes both related SQL rows transactionally; notify the parent only
+                // after it returns successfully.
                 this->backend.deleteGpu(gpu);
                 reset();
+                // The parent uses this signal to refresh the selector after the database has changed.
                 emit gpuDeleted();
                 MessageDialog::showInfo(this, "Message",
                                         "The GPU was succesfully deleted.");
@@ -96,12 +97,15 @@ StoredDeviceOverview::StoredDeviceOverview(Backend &backend,
 void StoredDeviceOverview::updateValues(int gpuPosition)
 {
     deleteButton->setEnabled(true);
+    // Read the selected saved record and format its numeric properties for display.
     auto *currentGpu = new Gpu(backend.getStoredGpus()[gpuPosition]);
     vendor->setText(QString::fromStdString(currentGpu->get_vendor()));
     model->setText(QString::fromStdString(currentGpu->get_model()));
+    // Convert bytes to GiB for display without changing the persisted capacity.
     vram->setText(QString::number(currentGpu->get_vramCapacity() /
                                   (1024.0 * 1024 * 1024)) +
                   " GiB");
+    // Convert the stored MHz value to GHz for the label.
     baseClock->setText(QString::number(currentGpu->get_clockSpeed() / 1000.0) +
                        " GHz");
     unifiedMemory->setText(currentGpu->get_unifiedMemory() ? "TRUE" : "FALSE");

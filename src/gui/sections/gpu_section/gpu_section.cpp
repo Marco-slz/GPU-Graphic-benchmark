@@ -1,11 +1,11 @@
-// Builds and styles the GPU section's header and overview panel.
 #include "gpu_section.h"
 
+// Compose the selector, heading, overview, and test panel; the current index is shared
+// so selection and detail widgets stay synchronized.
 GpuSection::GpuSection(Backend &backend, QWidget *parent)
     : QWidget{parent}, backend(backend)
 {
 
-    // Create child panels and assign names used by the section stylesheet.
     header = new Header(backend, currentGpuIndex, this);
     header->setObjectName("header");
     header->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
@@ -19,7 +19,8 @@ GpuSection::GpuSection(Backend &backend, QWidget *parent)
     testParameters->setObjectName("testParameters");
     gpuSelector = new GpuSelector(backend, this);
 
-    // Stack the header above the overview and define their visual boundaries.
+    // Place the hardware overview beside the test-parameter panel beneath the selector and
+    // heading.
     QHBoxLayout* contentLayout = new QHBoxLayout();
     contentLayout->addWidget(gpuOverview);
     contentLayout->addWidget(testParameters);
@@ -44,9 +45,12 @@ GpuSection::GpuSection(Backend &backend, QWidget *parent)
                         "border-color: rgb(10, 81, 186);}");
     
 
+    // Record the selected position before forwarding the same signal to dependent detail
+    // widgets.
     connect(gpuSelector, &GpuSelector::gpuRequested, this, [this](int index){
         currentGpuIndex = index;
     });
+    // Refresh the device properties and header from the selected available-list position.
     connect(gpuSelector, &GpuSelector::gpuRequested, gpuOverview, &DeviceOverview::updateValues);
     connect(gpuSelector, &GpuSelector::gpuRequested, header, &Header::updateValues);
 }

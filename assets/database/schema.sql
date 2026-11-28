@@ -1,3 +1,6 @@
+-- Defines the SQLite schema for device identity and GPU-specific properties. The devices table stores names and descriptive metadata; gpu_properties stores hardware measurements and unified-memory capability, linked to a device identifier.
+
+-- Device identity and user-provided metadata.
 CREATE TABLE IF NOT EXISTS devices(
     id INTEGER PRIMARY KEY,
     device_type TEXT NOT NULL CHECK(device_type in ('GPU')),
@@ -8,6 +11,7 @@ CREATE TABLE IF NOT EXISTS devices(
 
 );
 
+-- Hardware measurements and capability flags, keyed to the device record.
 CREATE TABLE IF NOT EXISTS gpu_properties(
     id INTEGER PRIMARY KEY,
     device_id INTEGER UNIQUE,

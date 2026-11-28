@@ -23,6 +23,8 @@ StoredGpuSelector::StoredGpuSelector(Backend &backend, QWidget *parent)
             [this]()
             {
                 updateValues(this->backend.getStoredGpus());
+                // An empty persisted collection is a valid state; inform the user rather than showing a
+                // blank selector.
                 if (this->backend.getStoredGpus().empty())
                 {
                     MessageDialog::showInfo(this, "Message",
@@ -33,6 +35,8 @@ StoredGpuSelector::StoredGpuSelector(Backend &backend, QWidget *parent)
 
 void StoredGpuSelector::updateValues(const std::vector<Gpu> &labels)
 {
+    // Detach old buttons and defer their destruction to Qt before rebuilding the stored-
+    // record list.
     for (size_t i = 0; i < availableGpus.size(); i++)
     {
         innerAreaLayout->removeWidget(availableGpus[i]);
@@ -44,6 +48,7 @@ void StoredGpuSelector::updateValues(const std::vector<Gpu> &labels)
         auto *button = addButton(QString::fromStdString(labels[i].get_name()));
         availableGpus.push_back(button);
         connect(button, &QPushButton::clicked, this,
+                // Capture each button’s position by value to report the correct record when clicked.
                 [this, i]() { emit gpuRequested(static_cast<int>(i)); });
     }
 }

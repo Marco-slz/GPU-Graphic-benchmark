@@ -1,4 +1,3 @@
-// Declares the OpenCL-based GPU discovery function.
 #pragma once
 
 #include "gpu.h"
@@ -7,5 +6,6 @@
 #include <stdexcept>
 
 
-// Return the GPUs found across all available OpenCL platforms.
+/// Clears and repopulates the output vector with GPU devices across all OpenCL
+/// platforms. Throws std::runtime_error if a required OpenCL query fails.
 void scan(std::vector<Gpu>& availableGpus);

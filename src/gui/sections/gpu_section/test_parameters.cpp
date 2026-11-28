@@ -26,6 +26,8 @@ TestParameters::TestParameters(Backend &backend, QWidget *parent)
     this->setStyleSheet("#titleLabel { font-size: 20px}");
 
     connect(testButton, &QPushButton::clicked, this,
+        // Reserved callback for future benchmark execution; it intentionally performs no work
+        // in the current application.
         [this]() {
             
     });

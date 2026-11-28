@@ -25,6 +25,8 @@ TestResults::TestResults(Backend &backend, QWidget *parent)
     this->setStyleSheet("#titleLabel { font-size: 20px}");
 
     connect(testButton, &QPushButton::clicked, this,
+        // Reserved callback for future result retrieval; it intentionally performs no work in
+        // the current application.
         [this]() {
             
     });

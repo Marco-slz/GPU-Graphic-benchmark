@@ -1,4 +1,3 @@
-// Declares the top-level window and its navigation and content widgets.
 #pragma once
 
 #include "sections.h"
@@ -6,10 +5,14 @@
 #include "sidebar.h"
 #include <QtWidgets>
 
-// Main application window that connects sidebar navigation to content pages.
+/**
+ * Top-level window that owns the navigation and page stack through Qt parent-child
+ * ownership. The Backend is borrowed and must outlive this window.
+ */
 class MainWindow : public QMainWindow
 {
   public:
+      /// Creates the main navigation shell using an externally owned Backend.
       MainWindow(Backend &backend, QWidget *parent = nullptr);
   private:
     Backend &backend;

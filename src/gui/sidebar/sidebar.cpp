@@ -1,13 +1,10 @@
-// Creates sidebar buttons and emits page requests in response to selections.
 #include "sidebar.h"
 
 Sidebar::Sidebar(QWidget *parent) : QWidget(parent)
 {
-    // Enable stylesheet backgrounds and build the fixed-width navigation rail.
     setAttribute(Qt::WA_StyledBackground, true);
 
     setFixedWidth(76);
-    // Create icon buttons and arrange them vertically.
     auto *gpu_button = addButtons(":/icons/gpu", "GPUs");
     auto *settings_button = addButtons(":/icons/storage", "Stored GPUs");
     auto *statistics_button = addButtons(":/icons/statistics", "Statistics");
@@ -16,6 +13,8 @@ Sidebar::Sidebar(QWidget *parent) : QWidget(parent)
     layout->setObjectName("sidebarButtons");
     layout->addStretch();
     layout->addStretch();
+    // Stretch spacers distribute the navigation controls vertically within the fixed-width
+    // rail.
     layout->addWidget(gpu_button);
     layout->addStretch();
     layout->addWidget(settings_button);
@@ -25,7 +24,7 @@ Sidebar::Sidebar(QWidget *parent) : QWidget(parent)
     layout->addStretch();
     layout->addWidget(exit_button);
 
-    // Convert button clicks into requests for the corresponding content page.
+    // Translate individual button clicks into the page indexes expected by Sections.
     connect(gpu_button, &QPushButton::clicked, this,
             [this]() { emit sectionRequested(0); });
     connect(settings_button, &QPushButton::clicked, this,
@@ -36,7 +35,6 @@ Sidebar::Sidebar(QWidget *parent) : QWidget(parent)
 
 QPushButton *Sidebar::addButtons(const QString address, const QString label)
 {
-    // Create an icon-only button and use its tooltip as its accessible label.
     auto *button = new QPushButton(QIcon(address), "", this);
     button->setStyleSheet("background-color: #6dbdd5");
     button->setIconSize(QSize(54, 54));

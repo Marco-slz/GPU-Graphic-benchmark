@@ -1,4 +1,3 @@
-// Declares the GPU section that combines its heading and device overview.
 #pragma once
 #include "stored_device_overview.h"
 #include "stored_gpu_selector.h"
@@ -7,10 +6,14 @@
 #include "test_results.h"
 #include <QPixmap>
 #include <QtWidgets>
-// Main content widget for the selected GPU section.
+/**
+ * Saved-GPU page that coordinates record selection, detail display, deletion refresh, and
+ * the test-results panel.
+ */
 class StoredGpuSection : public QWidget
 {
   public:
+    /// Builds the saved-GPU page and connects selection and deletion notifications.
     StoredGpuSection(Backend &backend, QWidget *parent = nullptr);
 
   private:
@@ -21,5 +24,6 @@ class StoredGpuSection : public QWidget
     QVBoxLayout *mainLayout;
     StoredGpuSelector *gpuSelector;
     TestResults *testParameters; 
+    /// No saved GPU is selected until the selector emits an index.
     int currentGpuIndex = -1;
 };

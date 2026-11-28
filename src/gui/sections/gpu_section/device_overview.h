@@ -1,4 +1,3 @@
-// Declares the panel that presents a GPU image and basic device fields.
 #pragma once
 
 #include "backend.h"
@@ -6,12 +5,18 @@
 #include <QPixmap>
 #include <QtWidgets>
 
-// Overview widget for a GPU's identifying and specification information.
+/**
+ * Displays discovered hardware properties and collects the user name and optional
+ * description before saving. The Backend and selected-index reference are borrowed from the
+ * parent page.
+ */
 class DeviceOverview : public QWidget
 {
     Q_OBJECT
   public:
+    /// Builds the overview and save form for the available-GPU page.
     DeviceOverview(Backend &backend, int& currentGpuIndex, QWidget *parent = nullptr);
+    /// Displays the GPU at the supplied available-list position and enables metadata entry.
     void updateValues(int gpuPosition);
   private:
     Backend &backend;
@@ -22,6 +27,7 @@ class DeviceOverview : public QWidget
     QLabel* vram;
     QLabel* baseClock;
     QLabel* unifiedMemory;
+    /// Borrowed selection state shared with GpuSection and read by the save callback.
     int& m_currentGpuIndex;
     QPushButton* saveButton;
     QLineEdit* gpuName;

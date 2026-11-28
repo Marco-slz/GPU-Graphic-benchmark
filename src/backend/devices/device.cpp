@@ -1,18 +1,14 @@
-// Implements construction and read access for device and GPU model objects.
 #include "device.h"
 #include <stdexcept>
-// Construct a device with an explicit identifier and descriptive fields.
 Device::Device(int id, std::string vendor, std::string model)
     : m_id{id}, m_vendor{vendor}, m_model{model}
 {
 }
 
-// Construct a device when an identifier is not supplied.
 Device::Device(std::string vendor, std::string model)
     : m_vendor{vendor}, m_model{model}
 {
 }
-// Construct a GPU with identity, memory, clock, bandwidth, and power data.
 
 Device::Device(std::string vendor, std::string model, std::string name,
                std::string description)
@@ -25,12 +21,13 @@ Device::Device(int id, std::string vendor, std::string model, std::string name,
       m_description{description}
 {
 }
-// Accessors expose stored device and GPU properties without modifying them.
 int Device::get_id() const { return m_id; }
 std::string Device::get_model() const { return m_model; }
 std::string Device::get_vendor() const { return m_vendor; }
 std::string Device::get_name() const { return m_name; }
 std::string Device::get_description() const { return m_description; }
+// The predicate rejects both an empty/all-whitespace value and values beyond the user-
+// name limit before mutating the object.
 void Device::set_name(const std::string &name)
 {
     if (name.find_first_not_of(" \t\n\r") == std::string::npos ||
@@ -41,6 +38,8 @@ void Device::set_name(const std::string &name)
     }
     m_name = name;
 }
+// An empty description is allowed; whitespace-only nonempty text is rejected so it is
+// not stored as visually blank metadata.
 void Device::set_description(const std::string &description)
 {
     if ((!description.empty() &&
