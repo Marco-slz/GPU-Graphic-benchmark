@@ -1,6 +1,7 @@
 // Declares the stacked container used to switch between main content sections.
 #pragma once
 #include "gpu_section.h"
+#include "stored_gpu_section.h"
 #include "backend.h"
 #include <QtWidgets>
 
@@ -14,5 +15,6 @@ class Sections : public QStackedWidget
 
   private:
     Backend &backend;
-    GpuSection *gpu;
+    GpuSection *availableGpu;
+    StoredGpuSection* storedGpu;
 };

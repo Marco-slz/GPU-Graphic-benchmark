@@ -5,12 +5,11 @@ Sections::Sections(Backend &backend, QWidget *parent)
     : QStackedWidget{parent}, backend(backend)
 {
 
-    gpu = new GpuSection(backend);
+    availableGpu = new GpuSection(backend);
     // Register the GPU page and a temporary placeholder page in the stack.
-    QLabel *blank =
-        new QLabel("this asodfasdjhfasdhkasdfkjasdhkuhadskhfasalsdhfaks");
-    this->addWidget(gpu);
-    this->addWidget(blank);
+    storedGpu = new StoredGpuSection(backend);
+    this->addWidget(availableGpu);
+    this->addWidget(storedGpu);
 }
 
 void Sections::changeSection(int section)

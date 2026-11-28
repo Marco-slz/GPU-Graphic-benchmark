@@ -49,6 +49,16 @@ qt_add_executable(test
     src/gui/sections/gpu_section/section_header.h
     src/gui/sections/gpu_section/test_parameters.h 
     src/gui/sections/gpu_section/test_parameters.cpp
+    src/gui/sections/stored_gpu_section/stored_device_overview.h
+    src/gui/sections/stored_gpu_section/stored_device_overview.cpp
+    src/gui/sections/stored_gpu_section/stored_gpu_section.h 
+    src/gui/sections/stored_gpu_section/stored_gpu_section.cpp 
+    src/gui/sections/stored_gpu_section/stored_gpu_selector.h 
+    src/gui/sections/stored_gpu_section/stored_gpu_selector.cpp 
+    src/gui/sections/stored_gpu_section/stored_section_header.h 
+    src/gui/sections/stored_gpu_section/stored_section_header.cpp 
+    src/gui/sections/stored_gpu_section/test_results.h 
+    src/gui/sections/stored_gpu_section/test_results.cpp 
     resources.qrc
 )
 
@@ -63,6 +73,7 @@ target_include_directories(test PRIVATE
     src/gui/sidebar
     src/gui/sections
     src/gui/sections/gpu_section
+    src/gui/sections/stored_gpu_section
     src/gui/components
 )
 

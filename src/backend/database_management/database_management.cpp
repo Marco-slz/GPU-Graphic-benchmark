@@ -66,12 +66,15 @@ void DatabaseManager::storeGpu(const Gpu &gpu)
                                  db.lastError().text().toStdString());
     }
     QSqlQuery query(db);
-    query.prepare("INSERT INTO devices(device_type, device_name, device_description, model, vendor) "
-                  "VALUES(:device_type, :device_name, :device_description, :model, :vendor)");
+    query.prepare("INSERT INTO devices(device_type, device_name, "
+                  "device_description, model, vendor) "
+                  "VALUES(:device_type, :device_name, :device_description, "
+                  ":model, :vendor)");
 
     query.bindValue(":device_type", "GPU");
     query.bindValue(":device_name", QString::fromStdString(gpu.get_name()));
-    query.bindValue(":device_description", QString::fromStdString(gpu.get_description()));
+    query.bindValue(":device_description",
+                    QString::fromStdString(gpu.get_description()));
     query.bindValue(":model", QString::fromStdString(gpu.get_model()));
     query.bindValue(":vendor", QString::fromStdString(gpu.get_vendor()));
     if (!query.exec())
@@ -80,11 +83,11 @@ void DatabaseManager::storeGpu(const Gpu &gpu)
         throw std::runtime_error("Could not store GPU: " +
                                  query.lastError().text().toStdString());
     }
-
+    const QVariant device_id = query.lastInsertId();
     query.prepare(
         "INSERT INTO gpu_properties(device_id, clock_speed, vram_capacity) "
         "VALUES(:device_id, :clock_speed, :vram_capacity)");
-    const QVariant device_id = query.lastInsertId();
+    
     query.bindValue(":device_id", device_id);
     query.bindValue(":clock_speed", gpu.get_clockSpeed());
     query.bindValue(":vram_capacity", gpu.get_vramCapacity());
@@ -107,7 +110,7 @@ void DatabaseManager::getStoredGpus(std::vector<Gpu> &storedGpus)
 
     QSqlQuery query(db);
     if (!query.prepare(
-            "SELECT devices.vendor, devices.model, "
+            "SELECT devices.vendor, devices.model, devices.device_name, devices.device_description, "
             "gpu_properties.clock_speed, gpu_properties.vram_capacity, "
             "gpu_properties.unified "
             "FROM devices "
@@ -124,10 +127,12 @@ void DatabaseManager::getStoredGpus(std::vector<Gpu> &storedGpus)
     }
     while (query.next())
     {
-        storedGpus.push_back(Gpu(query.value("vendor").toString().toStdString(),
-                                 query.value("model").toString().toStdString(),
-                                 query.value("unified").toBool(),
-                                 query.value("vram_capacity").toULongLong(),
-                                 query.value("clock_speed").toULongLong()));
+        storedGpus.push_back(Gpu(query.value("device_name").toString().toStdString(),
+                                query.value("device_description").toString().toStdString(),
+                                query.value("vendor").toString().toStdString(),
+                                query.value("model").toString().toStdString(),
+                                query.value("unified").toBool(),
+                                query.value("vram_capacity").toULongLong(),
+                                query.value("clock_speed").toULongLong()));
     }
 }

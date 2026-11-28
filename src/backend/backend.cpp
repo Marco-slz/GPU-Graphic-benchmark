@@ -11,6 +11,7 @@ const std::vector<Gpu>& Backend::getAvailableGpus(){
     return availableGpus;
 }
 const std::vector<Gpu>& Backend::getStoredGpus(){
+    storedGpus.clear();
     database.getStoredGpus(storedGpus);
     return storedGpus;
 }
