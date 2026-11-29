@@ -23,6 +23,18 @@ TestParameters::TestParameters(Backend &backend, QWidget *parent)
 
 
     mainLayout->addLayout(headerLayout, 1);
+
+    field1 = new Slider("field1", 0, 100, 1, 0);
+    field2 = new Slider("field2", 0, 100, 1, 0);
+    field3 = new Slider("field3", 0, 100, 1, 0);
+
+    auto* sliderLayout = new QVBoxLayout();
+    sliderLayout->addWidget(field1, 1);
+    sliderLayout->addWidget(field2, 1);
+    sliderLayout->addWidget(field3, 1);
+    
+    mainLayout->addLayout(sliderLayout, 1);
+
     this->setStyleSheet("#titleLabel { font-size: 20px}");
 
     connect(testButton, &QPushButton::clicked, this,

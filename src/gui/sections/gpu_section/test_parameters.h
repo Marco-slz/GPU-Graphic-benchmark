@@ -3,7 +3,7 @@
 #include "backend.h"
 
 #include <QtWidgets>
-
+#include "slider.h"
 /**
  * Presentation shell for available-GPU benchmark parameters. The current Test button
  * callback is intentionally empty, so this widget does not execute a test yet.
@@ -17,4 +17,7 @@ class TestParameters : public QWidget
   private:
     Backend &backend;
     const QString m_title = "Test Parameters"; 
+    Slider* field1;
+    Slider* field2;
+    Slider* field3;
 };
