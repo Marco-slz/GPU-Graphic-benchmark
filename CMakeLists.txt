@@ -28,6 +28,8 @@ qt_add_executable(test
     src/backend/backend.h
     src/backend/gpu_scanner/gpu_scanner.cpp
     src/backend/gpu_scanner/gpu_scanner.h
+    src/backend/gpu_benchmark/benchmark.h
+    src/backend/gpu_benchmark/benchmark.cpp
     src/gui/main_window/main_window.cpp
     src/gui/main_window/main_window.h
     src/gui/components/image_label.cpp
@@ -62,6 +64,7 @@ qt_add_executable(test
 
 target_include_directories(test PRIVATE
     src/backend
+    src/backend/gpu_benchmark
     src/backend/devices
     src/backend/database_management
     src/backend/gpu_scanner
