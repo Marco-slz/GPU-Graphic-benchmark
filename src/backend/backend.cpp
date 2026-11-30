@@ -4,7 +4,7 @@
 // requests data.
 Backend::Backend(){
 
-    scan(availableGpus);
+    //scan(availableGpus);
     database.getStoredGpus(storedGpus);
 
 }
