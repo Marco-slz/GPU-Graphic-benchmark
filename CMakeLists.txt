@@ -36,6 +36,8 @@ qt_add_executable(test
     src/backend/gpu_benchmark/benchmark_test.h
     src/backend/gpu_benchmark/benchmark_test.cpp
     src/backend/gpu_benchmark/sphere_test_result.h
+    src/backend/gpu_benchmark/memory_bandwidth_benchmark.h
+    src/backend/gpu_benchmark/memory_bandwidth_benchmark.cpp
     src/backend/test/test.h
     src/backend/test/test.cpp
     src/gui/main_window/main_window.cpp
