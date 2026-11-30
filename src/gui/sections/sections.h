@@ -23,4 +23,6 @@ class Sections : public QStackedWidget
     GpuSection *availableGpu;
     /// Page at stack index one for persisted hardware.
     StoredGpuSection* storedGpu;
+     /// Page at stack index two for running the memory bandwidth benchmark.
+    StatisticsSection* statistics;
 };
