@@ -21,3 +21,19 @@ CREATE TABLE IF NOT EXISTS gpu_properties(
 
     FOREIGN KEY(device_id) REFERENCES devices(id)
 );
+
+-- Persisted sphere stress-test summaries recorded when toggling a test off.
+CREATE TABLE IF NOT EXISTS sphere_test_results(
+    id INTEGER PRIMARY KEY,
+    gpu_name TEXT DEFAULT '',
+    detail_level INTEGER NOT NULL,
+    stress_level INTEGER NOT NULL,
+    duration_ms INTEGER NOT NULL,
+    min_fps REAL NOT NULL,
+    max_fps REAL NOT NULL,
+    avg_fps REAL NOT NULL,
+    min_clock_ghz REAL NOT NULL,
+    max_clock_ghz REAL NOT NULL,
+    avg_clock_ghz REAL NOT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);

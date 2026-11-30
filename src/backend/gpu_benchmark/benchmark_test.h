@@ -19,6 +19,7 @@ class BenchmarkTest
 
   protected:
     void add_result(double result);
+    void set_summary(double minVal, double maxVal, double avgVal);
     virtual void run_test() {};
 
   private:

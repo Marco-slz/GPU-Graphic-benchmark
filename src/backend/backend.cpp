@@ -6,6 +6,7 @@ Backend::Backend(){
 
     //scan(availableGpus);
     database.getStoredGpus(storedGpus);
+    latestSphereResult = database.getLatestSphereResult();
 
 }
 
@@ -36,4 +37,20 @@ void Backend::deleteGpu(const Gpu& gpu ){
 void Backend::createTest(const Gpu& currentGpu){
     tests.push_back(Test{currentGpu});
     tests.back().run_test(Test::BenchmarkName::benchmark);
+}
+
+void Backend::storeSphereResult(const SphereTestSummary& summary){
+    if (!summary.valid)
+        return;
+    latestSphereResult = summary;
+    database.storeSphereResult(summary);
+}
+
+SphereTestSummary Backend::getLatestSphereResult(const std::string& gpuModel) const{
+    if (!gpuModel.empty()) {
+        SphereTestSummary specific = database.getLatestSphereResult(gpuModel);
+        if (specific.valid)
+            return specific;
+    }
+    return latestSphereResult;
 }

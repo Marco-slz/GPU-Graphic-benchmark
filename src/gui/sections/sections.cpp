@@ -9,6 +9,9 @@ Sections::Sections(Backend &backend, QWidget *parent)
     // The insertion order defines the page indexes used by Sidebar navigation.
     this->addWidget(availableGpu);
     this->addWidget(storedGpu);
+
+    connect(availableGpu, &GpuSection::sphereTestRecorded,
+            storedGpu, &StoredGpuSection::updateSphereResults);
 }
 
 void Sections::changeSection(int section)

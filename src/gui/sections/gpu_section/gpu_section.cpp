@@ -58,4 +58,9 @@ GpuSection::GpuSection(Backend &backend, QWidget *parent)
     connect(gpuSelector, &GpuSelector::gpuRequested, this, [this](int index){
         header->updateValues(currentGpu);
     });
+    connect(testParameters, &TestParameters::sphereTestFinished, this, [this](SphereTestSummary summary){
+        summary.gpuModel = currentGpu.get_model();
+        this->backend.storeSphereResult(summary);
+        emit sphereTestRecorded(summary);
+    });
 }

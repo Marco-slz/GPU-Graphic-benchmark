@@ -47,6 +47,10 @@ StoredGpuSection::StoredGpuSection(Backend &backend, QWidget *parent)
     // collection.
     connect(gpuSelector, &StoredGpuSelector::gpuRequested, this, [this](int index){
         currentGpuIndex = index;
+        const auto &gpus = this->backend.getStoredGpus();
+        if (index >= 0 && static_cast<size_t>(index) < gpus.size()) {
+            testParameters->loadForGpu(gpus[index].get_model());
+        }
     });
     connect(gpuSelector, &StoredGpuSelector::gpuRequested, gpuOverview, &StoredDeviceOverview::updateValues);
     connect(gpuSelector, &StoredGpuSelector::gpuRequested, header, &StoredHeader::updateValues);
@@ -55,4 +59,9 @@ StoredGpuSection::StoredGpuSection(Backend &backend, QWidget *parent)
     connect(gpuOverview, &StoredDeviceOverview::gpuDeleted, this, [this](){
         gpuSelector->updateValues(this->backend.getStoredGpus());
     });
+}
+
+void StoredGpuSection::updateSphereResults(const SphereTestSummary &summary)
+{
+    testParameters->updateSphereResults(summary);
 }

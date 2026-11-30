@@ -2,11 +2,16 @@
 #include "database_management.h"
 #include "gpu_scanner.h"
 #include "main_window.h"
+#include <QSurfaceFormat>
 #include <QtWidgets>
 #include <iostream>
 
 int main(int argc, char *argv[])
 {
+    // Disable VSync globally so the OpenGL stress test is not capped to display refresh.
+    QSurfaceFormat defaultFmt;
+    defaultFmt.setSwapInterval(0);
+    QSurfaceFormat::setDefaultFormat(defaultFmt);
 
     // Create the Qt application before any widgets; Backend setup completes
     // before the main window receives the service reference.

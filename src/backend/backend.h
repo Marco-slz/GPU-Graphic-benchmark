@@ -5,6 +5,7 @@
 #include "gpu_scanner.h"
 #include <vector>
 #include "test.h"
+#include "sphere_test_result.h"
 /**
  * Application-facing facade for GPU discovery and persistence. It owns the database service
  * and cached device collections. The vector objects remain owned by Backend; iterators and
@@ -25,8 +26,13 @@ class Backend{
         /// Deletes a saved GPU using its persisted identifier.
         void deleteGpu(const Gpu& gpu);
         void createTest(const Gpu& currentGpu);
+        /// Persists and caches a completed sphere stress-test summary.
+        void storeSphereResult(const SphereTestSummary& summary);
+        /// Returns the latest sphere stress-test summary (optionally matching a GPU model).
+        SphereTestSummary getLatestSphereResult(const std::string& gpuModel = "") const;
     private:
         std::vector <Test> tests;
+        SphereTestSummary latestSphereResult;
         /// Owned persistence service; its connection is created with this Backend.
         DatabaseManager database;
         /// Latest OpenCL scan result; scanGpus replaces its contents.

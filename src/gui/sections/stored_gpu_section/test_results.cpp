@@ -3,8 +3,6 @@
 TestResults::TestResults(Backend &backend, QWidget *parent)
     : QWidget(parent), backend(backend)
 {
-    BenchmarkTest benchmark{std::chrono::milliseconds{1000},
-                        std::chrono::milliseconds{100}};
     setAttribute(Qt::WA_StyledBackground, true);
 
     auto *mainLayout = new QVBoxLayout(this);
@@ -15,21 +13,23 @@ TestResults::TestResults(Backend &backend, QWidget *parent)
     titleLabel->setObjectName("titleLabel");
 
     headerLayout->addWidget(titleLabel, 1, Qt::AlignTop);
-    mainLayout->addLayout(headerLayout, 1);
+    mainLayout->addLayout(headerLayout, 0);
 
-    auto *benchmark1 = benchmarkResults(benchmark);
-    auto *benchmark2 = benchmarkResults(benchmark);
-    auto *benchmark3 = benchmarkResults(benchmark);
-    auto *benchmark4 = benchmarkResults(benchmark);
+    m_sphereMetaLabel = new QLabel("Last Sphere Test: Not run yet", this);
+    mainLayout->addWidget(m_sphereMetaLabel, 0);
+
+    SphereMetricTest initialFps{"Sphere FPS", 0, 0.0, 0.0, 0.0};
+    SphereMetricTest initialClock{"Clock Speed (GHz)", 0, 0.0, 0.0, 0.0};
+
+    auto *fpsBox = benchmarkResults(initialFps);
+    auto *clockBox = benchmarkResults(initialClock);
 
     auto *scrollArea = new QScrollArea(this);
     auto *content = new QWidget;
     auto *contentLayout = new QVBoxLayout(content);
 
-    contentLayout->addWidget(benchmark1);
-    contentLayout->addWidget(benchmark2);
-    contentLayout->addWidget(benchmark3);
-    contentLayout->addWidget(benchmark4);
+    contentLayout->addWidget(fpsBox);
+    contentLayout->addWidget(clockBox);
     contentLayout->addStretch();
 
     scrollArea->setWidgetResizable(true);
@@ -37,9 +37,42 @@ TestResults::TestResults(Backend &backend, QWidget *parent)
     scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     scrollArea->setWidget(content);
 
-    mainLayout->addWidget(scrollArea, Qt::AlignTop);
+    mainLayout->addWidget(scrollArea, 1);
 
     this->setStyleSheet("#titleLabel { font-size: 20px}");
+
+    loadForGpu();
+}
+
+void TestResults::loadForGpu(const std::string &gpuModel)
+{
+    SphereTestSummary summary = backend.getLatestSphereResult(gpuModel);
+    if (summary.valid) {
+        updateSphereResults(summary);
+    }
+}
+
+void TestResults::updateSphereResults(const SphereTestSummary &summary)
+{
+    if (!summary.valid)
+        return;
+
+    const QString gpuLabel = summary.gpuModel.empty()
+                                 ? QString("Active GPU")
+                                 : toQString(summary.gpuModel);
+    m_sphereMetaLabel->setText(
+        QString("Last Sphere Test (%1) — Detail: %2 | Stress: %3x")
+            .arg(gpuLabel)
+            .arg(summary.detailLevel)
+            .arg(summary.stressLevel));
+
+    SphereMetricTest fpsMetric{"Sphere FPS", summary.durationMs,
+                               summary.minFps, summary.maxFps, summary.avgFps};
+    SphereMetricTest clockMetric{"Clock Speed (GHz)", summary.durationMs,
+                                 summary.minClockGHz, summary.maxClockGHz,
+                                 summary.avgClockGHz};
+    updateValues(fpsMetric);
+    updateValues(clockMetric);
 }
 
 QGroupBox *TestResults::benchmarkResults(const BenchmarkTest &benchmark)

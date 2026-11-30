@@ -31,6 +31,14 @@ std::chrono::milliseconds BenchmarkTest::get_timeInterval() const
 
 void BenchmarkTest::add_result(double result) { m_results.push_back(result); }
 
+void BenchmarkTest::set_summary(double minVal, double maxVal, double avgVal)
+{
+    m_minValue = minVal;
+    m_maxValue = maxVal;
+    m_avgValue = avgVal;
+    m_performed = true;
+}
+
 void BenchmarkTest::set_min()
 {
     m_minValue = *std::min_element(m_results.begin(), m_results.end());

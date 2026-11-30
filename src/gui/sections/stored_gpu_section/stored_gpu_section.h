@@ -4,6 +4,7 @@
 #include "stored_section_header.h"
 #include "backend.h"
 #include "test_results.h"
+#include "sphere_test_result.h"
 #include <QPixmap>
 #include <QtWidgets>
 /**
@@ -12,9 +13,11 @@
  */
 class StoredGpuSection : public QWidget
 {
+    Q_OBJECT
   public:
     /// Builds the saved-GPU page and connects selection and deletion notifications.
     StoredGpuSection(Backend &backend, QWidget *parent = nullptr);
+    void updateSphereResults(const SphereTestSummary &summary);
 
   private:
     Backend &backend;

@@ -27,6 +27,27 @@ DatabaseManager::DatabaseManager()
         qCritical() << "Could not initialize database.";
         throw std::runtime_error("could not initialize the database");
     }
+
+    // Ensure sphere_test_results exists even for pre-existing database files.
+    QSqlQuery ensureQuery(db);
+    if (!ensureQuery.exec(
+            "CREATE TABLE IF NOT EXISTS sphere_test_results("
+            "id INTEGER PRIMARY KEY, "
+            "gpu_name TEXT DEFAULT '', "
+            "detail_level INTEGER NOT NULL, "
+            "stress_level INTEGER NOT NULL, "
+            "duration_ms INTEGER NOT NULL, "
+            "min_fps REAL NOT NULL, "
+            "max_fps REAL NOT NULL, "
+            "avg_fps REAL NOT NULL, "
+            "min_clock_ghz REAL NOT NULL, "
+            "max_clock_ghz REAL NOT NULL, "
+            "avg_clock_ghz REAL NOT NULL, "
+            "created_at TEXT DEFAULT CURRENT_TIMESTAMP)"))
+    {
+        qCritical() << "Could not ensure sphere_test_results table:"
+                    << ensureQuery.lastError().text();
+    }
 }
 
 // The schema is embedded in the Qt resource system so initialization does not depend on
@@ -198,4 +219,90 @@ void DatabaseManager::deleteGpu(const Gpu& gpu)
         db.rollback();
         throw std::runtime_error("Could not commit GPU deletion: " + error);
     }
+}
+
+void DatabaseManager::storeSphereResult(const SphereTestSummary &summary)
+{
+    if (!summary.valid)
+        return;
+
+    QSqlQuery query(db);
+    query.prepare(
+        "INSERT INTO sphere_test_results("
+        "gpu_name, detail_level, stress_level, duration_ms, "
+        "min_fps, max_fps, avg_fps, "
+        "min_clock_ghz, max_clock_ghz, avg_clock_ghz) "
+        "VALUES(:gpu_name, :detail_level, :stress_level, :duration_ms, "
+        ":min_fps, :max_fps, :avg_fps, "
+        ":min_clock_ghz, :max_clock_ghz, :avg_clock_ghz)");
+
+    query.bindValue(":gpu_name", toQString(summary.gpuModel));
+    query.bindValue(":detail_level", summary.detailLevel);
+    query.bindValue(":stress_level", summary.stressLevel);
+    query.bindValue(":duration_ms", static_cast<qint64>(summary.durationMs));
+    query.bindValue(":min_fps", summary.minFps);
+    query.bindValue(":max_fps", summary.maxFps);
+    query.bindValue(":avg_fps", summary.avgFps);
+    query.bindValue(":min_clock_ghz", summary.minClockGHz);
+    query.bindValue(":max_clock_ghz", summary.maxClockGHz);
+    query.bindValue(":avg_clock_ghz", summary.avgClockGHz);
+
+    if (!query.exec())
+    {
+        throw std::runtime_error("Could not store sphere test result: " +
+                                 query.lastError().text().toStdString());
+    }
+}
+
+SphereTestSummary DatabaseManager::getLatestSphereResult(const std::string &gpuModel) const
+{
+    QSqlQuery query(db);
+    if (!gpuModel.empty())
+    {
+        query.prepare(
+            "SELECT gpu_name, detail_level, stress_level, duration_ms, "
+            "min_fps, max_fps, avg_fps, min_clock_ghz, max_clock_ghz, avg_clock_ghz "
+            "FROM sphere_test_results WHERE gpu_name = :gpu_name "
+            "ORDER BY id DESC LIMIT 1");
+        query.bindValue(":gpu_name", toQString(gpuModel));
+        if (query.exec() && query.next())
+        {
+            SphereTestSummary s;
+            s.gpuModel = query.value(0).toString().toStdString();
+            s.detailLevel = query.value(1).toInt();
+            s.stressLevel = query.value(2).toInt();
+            s.durationMs = query.value(3).toLongLong();
+            s.minFps = query.value(4).toDouble();
+            s.maxFps = query.value(5).toDouble();
+            s.avgFps = query.value(6).toDouble();
+            s.minClockGHz = query.value(7).toDouble();
+            s.maxClockGHz = query.value(8).toDouble();
+            s.avgClockGHz = query.value(9).toDouble();
+            s.valid = true;
+            return s;
+        }
+    }
+
+    if (query.exec(
+            "SELECT gpu_name, detail_level, stress_level, duration_ms, "
+            "min_fps, max_fps, avg_fps, min_clock_ghz, max_clock_ghz, avg_clock_ghz "
+            "FROM sphere_test_results ORDER BY id DESC LIMIT 1") &&
+        query.next())
+    {
+        SphereTestSummary s;
+        s.gpuModel = query.value(0).toString().toStdString();
+        s.detailLevel = query.value(1).toInt();
+        s.stressLevel = query.value(2).toInt();
+        s.durationMs = query.value(3).toLongLong();
+        s.minFps = query.value(4).toDouble();
+        s.maxFps = query.value(5).toDouble();
+        s.avgFps = query.value(6).toDouble();
+        s.minClockGHz = query.value(7).toDouble();
+        s.maxClockGHz = query.value(8).toDouble();
+        s.avgClockGHz = query.value(9).toDouble();
+        s.valid = true;
+        return s;
+    }
+
+    return {};
 }
