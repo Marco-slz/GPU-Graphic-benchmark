@@ -30,13 +30,13 @@ TestParameters::TestParameters(Backend &backend, QWidget *parent)
 
     auto *detailLabel = new QLabel("Mesh Detail: 12", this);
     auto *detailSlider = new QSlider(Qt::Horizontal, this);
-    detailSlider->setRange(1, 80);
+    detailSlider->setRange(1, 200);
     detailSlider->setValue(12);
     detailSlider->setMinimumHeight(26);
 
     auto *stressLabel = new QLabel("GPU Stress: 4x", this);
     auto *stressSlider = new QSlider(Qt::Horizontal, this);
-    stressSlider->setRange(1, 32);
+    stressSlider->setRange(1, 50);
     stressSlider->setValue(4);
     stressSlider->setMinimumHeight(26);
 

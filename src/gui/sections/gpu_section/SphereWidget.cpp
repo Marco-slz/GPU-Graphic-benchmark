@@ -184,7 +184,7 @@ SphereWidget::~SphereWidget() {
 }
 
 void SphereWidget::setDetail(int newDetail) {
-    newDetail = std::clamp(newDetail, 1, 80);
+    newDetail = std::clamp(newDetail, 1, 200);
     if (newDetail == m_detail) return;
     m_detail = newDetail;
 
@@ -197,7 +197,7 @@ void SphereWidget::setDetail(int newDetail) {
 }
 
 void SphereWidget::setStressLevel(int newStress) {
-    newStress = std::clamp(newStress, 1, 32);
+    newStress = std::clamp(newStress, 1, 50);
     if (newStress == m_stressLevel) return;
     m_stressLevel = newStress;
     m_statsText = QString("FPS: %1\nClock: %2 GHz\nStress: %3x")
