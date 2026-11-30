@@ -11,6 +11,8 @@ set(CMAKE_AUTORCC ON)
 find_package(Qt6 REQUIRED COMPONENTS 
     Widgets
     Sql
+    OpenGL
+    OpenGLWidgets
 )
 find_package(OpenCL REQUIRED)
 
@@ -47,6 +49,8 @@ qt_add_executable(test
     src/gui/sections/gpu_section/device_overview.h
     src/gui/sections/gpu_section/section_header.cpp
     src/gui/sections/gpu_section/section_header.h
+    src/gui/sections/gpu_section/SphereWidget.h
+    src/gui/sections/gpu_section/SphereWidget.cpp
     src/gui/sections/gpu_section/test_parameters.h 
     src/gui/sections/gpu_section/test_parameters.cpp
     src/gui/sections/stored_gpu_section/stored_device_overview.h
@@ -79,10 +83,16 @@ target_include_directories(test PRIVATE
 
 # Link the GUI and GPU discovery dependencies into the executable.
 target_link_libraries(test PRIVATE 
-    Qt${QT_VERSION_MAJOR}::Widgets
+    Qt6::Widgets
     Qt6::Sql
     OpenCL::OpenCL
+    Qt6::OpenGL
+    Qt6::OpenGLWidgets
    )
+
+if(WIN32)
+    target_link_libraries(test PRIVATE powrprof)
+endif()
 
 # Configure platform-specific executable packaging metadata.
 set_target_properties(test PROPERTIES

@@ -15,6 +15,7 @@ StoredGpuSection::StoredGpuSection(Backend &backend, QWidget *parent)
     gpuOverview = new StoredDeviceOverview(backend, currentGpuIndex, this);
     gpuOverview->setObjectName("gpuOverview");
     gpuOverview->setFixedWidth(500);
+    gpuOverview->setFixedHeight(774);
     
     testParameters = new TestResults(backend, this);
     testParameters->setObjectName("testParameters");

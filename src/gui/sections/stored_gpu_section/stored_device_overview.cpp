@@ -34,7 +34,7 @@ StoredDeviceOverview::StoredDeviceOverview(Backend &backend,
     gpuName = new QLabel();
     gpuDescription = new QTextEdit();
     gpuDescription->setReadOnly(true);
-
+    gpuDescription->setFixedHeight(200);
     QFormLayout *propertiesLayout = new QFormLayout();
     propertiesLayout->setAlignment(Qt::AlignTop);
     propertiesLayout->addRow(tr("&Vendor:"), vendor);

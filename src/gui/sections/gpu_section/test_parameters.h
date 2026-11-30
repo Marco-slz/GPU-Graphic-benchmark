@@ -1,15 +1,19 @@
 #pragma once
 
-#include "backend.h"
+#include <QWidget>
+#include <QString>
+#include "SphereWidget.h"
 
-#include <QtWidgets>
+class Backend; // Keep your existing Backend include if you already have one
 
-class TestParameters : public QWidget
-{
+class TestParameters : public QWidget {
     Q_OBJECT
-  public:
-    TestParameters(Backend &backend, QWidget *parent = nullptr);
-  private:
+
+public:
+    explicit TestParameters(Backend &backend, QWidget *parent = nullptr);
+
+private:
     Backend &backend;
-    const QString m_title = "Test Parameters"; 
+    QString m_title = "Test Parameters"; // Keep your existing m_title initialization
+    SphereWidget *m_sphereWidget = nullptr;
 };

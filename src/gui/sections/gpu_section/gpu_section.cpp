@@ -14,6 +14,7 @@ GpuSection::GpuSection(Backend &backend, QWidget *parent)
     gpuOverview = new DeviceOverview(backend, currentGpuIndex, this);
     gpuOverview->setObjectName("gpuOverview");
     gpuOverview->setFixedWidth(500);
+    gpuOverview->setFixedHeight(774);
     
     testParameters = new TestParameters(backend, this);
     testParameters->setObjectName("testParameters");

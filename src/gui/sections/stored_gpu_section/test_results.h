@@ -11,5 +11,5 @@ class TestResults : public QWidget
     TestResults(Backend &backend, QWidget *parent = nullptr);
   private:
     Backend &backend;
-    const QString m_title = "Test Parameters"; 
+    const QString m_title = "Test Results"; 
 };
