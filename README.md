@@ -1,51 +1,52 @@
 # GPU Graphics Benchmark
 
-A Qt Widgets desktop application for discovering GPU devices and presenting basic device information. GPU discovery uses OpenCL; the project also contains a SQLite persistence layer for GPU records.
+A Qt Widgets desktop application that discovers GPUs through OpenCL, displays their reported hardware properties, and lets users save and manage GPU records in a SQLite database.
 
-## Current features
+## Features
 
-- Scan for GPU devices exposed by available OpenCL platforms.
-- Display discovered GPUs as selectable buttons.
-- Show the selected GPU's vendor and model in the overview panel.
-- Navigate between the GPU and placeholder Settings sections, or close the application from the sidebar.
-- Store and retrieve GPU records through the `DatabaseManager` SQLite layer.
+- Scan OpenCL platforms for GPU devices and select a discovered GPU.
+- Display the selected GPU's vendor, model, VRAM capacity, base clock, and unified-memory status.
+- Save a selected GPU with a user-provided name and optional description. Names are limited to 50 characters; descriptions are limited to 500 characters.
+- Browse saved GPU records and delete a selected record.
+- Persist device and GPU-property records in SQLite, using a transaction to keep related database rows consistent.
+- Show dialogs for scan, save, validation, and deletion errors handled by the GUI.
 
-The current GUI scan path updates the overview's vendor and model fields. VRAM and base clock fields are present but are not populated yet. The Statistics button and Settings page are not fully connected. Database persistence is implemented in the backend but is not yet exposed as a complete GUI workflow.
+## Benchmark status
+
+The benchmark classes, parameter controls, and results panel are scaffolding only. The **Test** button does not run a benchmark, and the application does not currently measure or report GPU performance. The app currently focuses on GPU discovery and saved-device management.
 
 ## Build and run
 
-See [BUILD_AND_RUN.md](BUILD_AND_RUN.md) for framework/version details, dependencies, and macOS build and launch commands.
+See [BUILD_AND_RUN.md](BUILD_AND_RUN.md) for dependencies and macOS build and launch instructions.
 
-The interface uses **Qt Widgets 6**. Qt 6.11.2 was present in the inspected development environment. The project also requires CMake 3.16 or newer, a C++17 compiler, Qt's Widgets and Sql modules, and an OpenCL development/runtime installation.
+## Requirements
 
-## Runtime requirements and current limitations
+- CMake 3.16 or newer.
+- A C++23-capable compiler.
+- Qt 6 with the Widgets and Sql modules.
+- OpenCL development headers and a compatible OpenCL runtime/platform for GPU discovery.
 
-GPU discovery requires an available OpenCL platform. `GpuScanner` currently throws an exception if it cannot query an OpenCL platform, and the GUI does not yet catch that exception or display a recoverable error message. Selecting a GPU updates vendor and model only; the VRAM and base clock fields remain blank.
+The project uses Qt's `QSQLITE` driver for persistence. The database file is located at `assets/database/database.db`, using a path relative to the working directory. Launch the executable from the repository root so the database path resolves as expected.
 
 ## Project layout
 
 ```text
 src/
 ├── backend/
-│   ├── backend.*
 │   ├── database_management/
 │   ├── devices/
-│   └── gpu_scanner/
-├── gui/
-│   ├── main_window/
-│   ├── sections/
-│   │   └── gpu_section/
-│   └── sidebar/
-└── main.cpp
+│   ├── gpu_benchmark/     # Benchmark scaffolding; not connected to execution
+│   ├── gpu_scanner/
+│   └── test/              # Test orchestration scaffolding
+└── gui/
+    ├── components/
+    ├── main_window/
+    ├── sections/
+    │   ├── gpu_section/
+    │   └── stored_gpu_section/
+    └── sidebar/
 assets/
 ├── database/
 ├── icons/
-├── images/
-└── models/
+└── images/
 ```
-
-The main GUI flow is `GpuSelector` → `Backend` / `GpuScanner` → GPU selection signal → `DeviceOverview`.
-
-## Database
-
-The SQLite database file and schema are under `assets/database/`. The Qt SQL layer uses the `QSQLITE` driver. Database file paths are currently relative to the application's working directory; run from the repository root when using the development commands in `BUILD_AND_RUN.md`.

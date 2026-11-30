@@ -1,36 +1,45 @@
 # Build and run instructions
 
-## Framework and requirements
+## Requirements
 
-This application uses **Qt Widgets 6** for its graphical interface. The project was inspected with **Qt 6.11.2** (`qmake6 -query QT_VERSION`). CMake requests Qt 6 `Widgets` and `Sql` modules and requires **CMake 3.16 or newer** and a **C++17** compiler. GPU discovery also requires an OpenCL development package and a working OpenCL platform/runtime. The SQLite connection uses Qt's `QSQLITE` driver.
+- CMake 3.16 or newer.
+- A C++23-capable compiler.
+- Qt 6 with the Widgets and Sql modules.
+- OpenCL development headers and a compatible runtime/platform.
 
-The Qt version above is the version observed in the development environment; the CMake project accepts Qt 6 installations with the required modules.
+The project uses Qt's `QSQLITE` driver. GPU discovery requires an OpenCL platform supported by the machine's installed runtime. The benchmark UI is not connected to benchmark execution; the Test button currently performs no test.
 
 ## Build on macOS
 
-Run these commands from the repository root:
+Run the commands from the repository root:
 
 ```sh
 cmake -S . -B build
 cmake --build build
 ```
 
-CMake configures the target as a macOS application bundle. Launch the GUI with:
+If configuration reports `Could NOT find OpenCL (missing: OpenCL_LIBRARY)` on macOS, point CMake at Apple's system framework:
 
 ```sh
-open build/test.app
+cmake -S . -B build -DOpenCL_LIBRARY=/System/Library/Frameworks/OpenCL.framework
+cmake --build build
 ```
 
-To run the executable directly in Terminal and see diagnostic output:
+Launch the application from the repository root so its relative SQLite database path resolves correctly:
 
 ```sh
 ./build/test.app/Contents/MacOS/test
 ```
 
-## Runtime note
+You can also open the app bundle with:
 
-A successful build does not guarantee GPU discovery. The application queries OpenCL during backend initialization; the current scanner throws an exception if it cannot retrieve an OpenCL platform. Confirm that an OpenCL platform is available on the machine when testing the GPU scan flow. The project currently does not display that failure as a recoverable GUI error.
+```sh
+open build/test.app
+```
 
-## Verification record
+## Runtime behavior and limitations
 
-In the development environment, `cmake --build build` completed successfully. A direct launch attempt exited with status 134 and reported macOS PasteBoard/Hiservices connection errors, so a successful interactive GUI run has not been verified there.
+- The **Scan** button queries OpenCL and displays a dialog if scanning throws an exception or finds no GPUs. Initial GPU discovery happens while `Backend` is being created, before the main window is shown; an initialization failure may therefore prevent the GUI from opening.
+- GPU properties are reported by the OpenCL implementation. Some devices or runtimes may not expose every property.
+- The GUI supports saving named GPU records, viewing stored records, and deleting them. The SQLite file is `assets/database/database.db`, relative to the process working directory.
+- Benchmark classes and result panels are unfinished scaffolding. No GPU benchmark is run and no performance results are produced.
