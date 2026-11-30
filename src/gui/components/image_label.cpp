@@ -1,1 +1,2 @@
-// ImageLabel behavior is implemented inline in image_label.h; this source file is intentionally empty.
+// ImageLabel is implemented inline in image_label.h so its resize override remains
+// defined alongside the widget declaration.

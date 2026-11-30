@@ -1,18 +1,16 @@
-// Builds the GPU overview panel from a title, image, and labeled fields.
 #include "device_overview.h"
 #include "message_dialog.h"
+#include "qt_conversions.h"
 #include <stdexcept>
 
-DeviceOverview::DeviceOverview(Backend &backend, int &currentGpuIndex,
+DeviceOverview::DeviceOverview(Backend &backend, Gpu &currentGpu,
                                QWidget *parent)
-    : QWidget(parent), backend(backend), m_currentGpuIndex{currentGpuIndex}
+    : QWidget(parent), backend(backend), m_currentGpu{currentGpu}
 {
-    // Enable stylesheet backgrounds for this custom widget.
     setAttribute(Qt::WA_StyledBackground, true);
 
     auto *mainLayout = new QVBoxLayout(this);
 
-    // Prepare the panel title and illustrative GPU image.
     auto *headerLayout = new QHBoxLayout();
     auto *titleLabel = new QLabel(m_title);
     saveButton = new QPushButton("Save");
@@ -67,11 +65,14 @@ DeviceOverview::DeviceOverview(Backend &backend, int &currentGpuIndex,
         {
             try
             {
-                Gpu gpu = this->backend.getAvailableGpus()[m_currentGpuIndex];
-                gpu.set_name(gpuName->text().toStdString());
-                gpu.set_description(
+                // Run domain validation before attempting database writes; invalid metadata is handled
+                // separately below.
+                m_currentGpu.set_name(gpuName->text().toStdString());
+                m_currentGpu.set_description(
                     gpuDescription->toPlainText().toStdString());
-                this->backend.storeGpu(gpu);
+                // Persistence is transactional in DatabaseManager, so success here means both device
+                // and property rows were committed.
+                this->backend.storeGpu(m_currentGpu);
 
                 MessageDialog::showInfo(this, "Message",
                                         "The GPU was succesfully saved.");
@@ -80,12 +81,15 @@ DeviceOverview::DeviceOverview(Backend &backend, int &currentGpuIndex,
                 gpuName->setReadOnly(true);
                 gpuDescription->setReadOnly(true);
             }
+            // Report database and service failures without closing the window or leaving the form
+            // disabled.
             catch (const std::runtime_error &e)
             {
                 MessageDialog::showInfo(
                     this, "Message",
                     QString("Could not save the GPU: %1").arg(e.what()));
             }
+            // Validation errors are presented separately so users can correct the form fields.
             catch (const std::invalid_argument &e)
             {
                 MessageDialog::showInfo(
@@ -98,20 +102,24 @@ DeviceOverview::DeviceOverview(Backend &backend, int &currentGpuIndex,
         });
 }
 
-void DeviceOverview::updateValues(int gpuPosition)
+void DeviceOverview::updateValues(Gpu currentGpu)
 {
     gpuName->clear();
     gpuDescription->clear();
     saveButton->setEnabled(true);
     gpuName->setReadOnly(false);
     gpuDescription->setReadOnly(false);
-    auto *currentGpu = new Gpu(backend.getAvailableGpus()[gpuPosition]);
-    vendor->setText(QString::fromStdString(currentGpu->get_vendor()));
-    model->setText(QString::fromStdString(currentGpu->get_model()));
-    vram->setText(QString::number(currentGpu->get_vramCapacity() /
+    // Format display values from the selected GPU while keeping the underlying scanner
+    // record unchanged.
+    vendor->setText(toQString(currentGpu.get_vendor()));
+    model->setText(toQString(currentGpu.get_model()));
+    // Convert bytes to GiB only for display; the stored model retains the raw OpenCL
+    // capacity.
+    vram->setText(toQString(currentGpu.get_vramCapacity() /
                                   (1024.0 * 1024 * 1024)) +
                   " GiB");
-    baseClock->setText(QString::number(currentGpu->get_clockSpeed() / 1000.0) +
+    // Convert the reported MHz value to GHz for the label.
+    baseClock->setText(toQString(currentGpu.get_clockSpeed() / 1000.0) +
                        " GHz");
-    unifiedMemory->setText(currentGpu->get_unifiedMemory() ? "TRUE" : "FALSE");
+    unifiedMemory->setText(currentGpu.get_unifiedMemory() ? "TRUE" : "FALSE");
 }

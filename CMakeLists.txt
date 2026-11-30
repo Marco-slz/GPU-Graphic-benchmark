@@ -1,4 +1,4 @@
-# Build configuration for the Qt GPU graphics benchmark application.
+# Defines the CMake project, C++ language standard, Qt and OpenCL dependencies, application source/resource manifest, include paths, linked libraries, platform bundle properties, and install destinations.
 cmake_minimum_required(VERSION 3.16)
 
 project(test VERSION 0.1 LANGUAGES CXX)
@@ -7,7 +7,6 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTORCC ON)
 
-# Locate the GUI toolkit and OpenCL runtime used by the application.
 find_package(Qt6 REQUIRED COMPONENTS 
     Widgets
     Sql
@@ -19,7 +18,6 @@ find_package(OpenCL REQUIRED)
 
 qt_standard_project_setup()
 
-# Collect application sources, headers, and the compiled Qt resource manifest.
 qt_add_executable(test
     src/main.cpp
     src/backend/devices/device.cpp
@@ -30,13 +28,23 @@ qt_add_executable(test
     src/backend/database_management/database_management.h
     src/backend/backend.cpp
     src/backend/backend.h
+    src/backend/qt_conversions.h
     src/backend/gpu_scanner/gpu_scanner.cpp
     src/backend/gpu_scanner/gpu_scanner.h
+    src/backend/gpu_benchmark/benchmark.h
+    src/backend/gpu_benchmark/benchmark.cpp
+    src/backend/gpu_benchmark/benchmark_test.h
+    src/backend/gpu_benchmark/benchmark_test.cpp
+    src/backend/gpu_benchmark/sphere_test_result.h
+    src/backend/test/test.h
+    src/backend/test/test.cpp
     src/gui/main_window/main_window.cpp
     src/gui/main_window/main_window.h
     src/gui/components/image_label.cpp
     src/gui/components/image_label.h
     src/gui/components/message_dialog.h
+    src/gui/components/slider.h 
+    src/gui/components/slider.cpp
     src/gui/sidebar/sidebar.cpp
     src/gui/sidebar/sidebar.h
     src/gui/sections/sections.cpp
@@ -66,12 +74,13 @@ qt_add_executable(test
     resources.qrc
 )
 
-# Allow project sources to include headers by their short project-relative names.
 target_include_directories(test PRIVATE
     src/backend
+    src/backend/gpu_benchmark
     src/backend/devices
     src/backend/database_management
     src/backend/gpu_scanner
+    src/backend/test
     src/gui/main_window
     src/gui
     src/gui/sidebar
@@ -81,7 +90,6 @@ target_include_directories(test PRIVATE
     src/gui/components
 )
 
-# Link the GUI and GPU discovery dependencies into the executable.
 target_link_libraries(test PRIVATE 
     Qt6::Widgets
     Qt6::Sql
@@ -91,7 +99,7 @@ target_link_libraries(test PRIVATE
    )
 
 if(WIN32)
-    target_link_libraries(test PRIVATE powrprof)
+    target_link_libraries(test PRIVATE powrprof pdh)
 endif()
 
 # Configure platform-specific executable packaging metadata.
@@ -102,7 +110,6 @@ set_target_properties(test PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
 
-# Install the executable using the platform's standard destination directories.
 include(GNUInstallDirs)
 install(TARGETS test
     BUNDLE DESTINATION .

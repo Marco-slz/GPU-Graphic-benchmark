@@ -28,35 +28,62 @@ TestParameters::TestParameters(Backend &backend, QWidget *parent)
     auto *placeholder = new QWidget(this);
     placeholder->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
+    auto *detailLabel = new QLabel("Mesh Detail: 12", this);
     auto *detailSlider = new QSlider(Qt::Horizontal, this);
-    detailSlider->setRange(1, 25);
-    detailSlider->setValue(4);
-    detailSlider->setMinimumHeight(30);
+    detailSlider->setRange(1, 80);
+    detailSlider->setValue(12);
+    detailSlider->setMinimumHeight(26);
+
+    auto *stressLabel = new QLabel("GPU Stress: 4x", this);
+    auto *stressSlider = new QSlider(Qt::Horizontal, this);
+    stressSlider->setRange(1, 32);
+    stressSlider->setValue(4);
+    stressSlider->setMinimumHeight(26);
+
+    connect(detailSlider, &QSlider::valueChanged, this, [detailLabel](int val) {
+        detailLabel->setText(QString("Mesh Detail: %1").arg(val));
+    });
+    connect(stressSlider, &QSlider::valueChanged, this, [stressLabel](int val) {
+        stressLabel->setText(QString("GPU Stress: %1x").arg(val));
+    });
 
     mainLayout->addLayout(headerLayout, 0);
     mainLayout->addWidget(placeholder, 1);
+    mainLayout->addWidget(detailLabel, 0);
     mainLayout->addWidget(detailSlider, 0);
+    mainLayout->addWidget(stressLabel, 0);
+    mainLayout->addWidget(stressSlider, 0);
 
     this->setStyleSheet("#titleLabel { font-size: 20px; }");
 
-    connect(testButton, &QPushButton::clicked, this, [this, mainLayout, placeholder, detailSlider]() {
+    connect(testButton, &QPushButton::clicked, this, [this, mainLayout, placeholder, testButton, detailSlider, stressSlider]() {
         if (!m_sphereWidget) {
-            // Start: create the OpenGL widget and match the current slider value
+            // Start: create the OpenGL widget and apply current detail & GPU stress levels
             m_sphereWidget = new SphereWidget(this);
             m_sphereWidget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
             m_sphereWidget->setDetail(detailSlider->value());
+            m_sphereWidget->setStressLevel(stressSlider->value());
 
             connect(detailSlider, &QSlider::valueChanged, m_sphereWidget, &SphereWidget::setDetail);
+            connect(stressSlider, &QSlider::valueChanged, m_sphereWidget, &SphereWidget::setStressLevel);
 
             mainLayout->replaceWidget(placeholder, m_sphereWidget);
             placeholder->hide();
+            testButton->setText("Stop Test");
         } else {
-            // Stop: remove and destroy the OpenGL widget to free all GPU resources
+            // Stop: capture collected metrics, persist/emit them, and free GPU resources
+            SphereTestSummary summary = m_sphereWidget->buildTestSummary();
+
             mainLayout->replaceWidget(m_sphereWidget, placeholder);
             placeholder->show();
 
             m_sphereWidget->deleteLater();
             m_sphereWidget = nullptr;
+            testButton->setText("Test");
+
+            if (summary.valid) {
+                emit sphereTestFinished(summary);
+            }
         }
     });
 }

@@ -1,11 +1,9 @@
-// Builds the GPU details heading from labels, icons, and nested layouts.
 #include "stored_section_header.h"
-
+#include "qt_conversions.h"
 
 StoredHeader::StoredHeader(Backend &backend, int& currentGpuIndex, QWidget *parent)
     : QWidget(parent), backend(backend), m_currentGpuIndex{currentGpuIndex}
 {
-    // Permit the widget's background to be styled through Qt stylesheets.
     setAttribute(Qt::WA_StyledBackground, true);
 
     auto *mainLayout = new QHBoxLayout(this);
@@ -13,7 +11,6 @@ StoredHeader::StoredHeader(Backend &backend, int& currentGpuIndex, QWidget *pare
     rightLayout = new QVBoxLayout();
     auto *leftLayout = new QVBoxLayout();
 
-    // Create labels and image widgets for the heading's content.
     auto *titleLabel = new QLabel(m_title);
     titleLabel->setObjectName("titleLabel");
     auto *descriptionLabel = new QLabel(m_description);
@@ -26,8 +23,6 @@ StoredHeader::StoredHeader(Backend &backend, int& currentGpuIndex, QWidget *pare
 
     m_vendorLogo = new ImageLabel();
     m_vendorLogo->setImagePixmap(QPixmap(""));
-    // Place the section icon beside left-aligned text and right-aligned
-    // branding.
     mainLayout->addWidget(sectionIcon, 1);
     mainLayout->addLayout(leftLayout, 10);
     mainLayout->setAlignment(leftLayout, Qt::AlignLeft);
@@ -48,16 +43,18 @@ StoredHeader::StoredHeader(Backend &backend, int& currentGpuIndex, QWidget *pare
 void StoredHeader::updateValues(int gpuPosition){
 
     auto* currentGpu = new Gpu(backend.getStoredGpus()[gpuPosition]);
-    m_gpuName->setText(QString::fromStdString(currentGpu->get_model()));
+    m_gpuName->setText(toQString(currentGpu->get_model()));
 
     std::string gpuVendor = currentGpu->get_vendor();
+    // Normalize safely before case-insensitive substring matching of vendor names.
     std::transform(gpuVendor.begin(), gpuVendor.end(), gpuVendor.begin(),
     [](unsigned char c) {
         return std::tolower(c);
     });
+    // Match the normalized OpenCL vendor text against known resource aliases.
     for(std::string logo : logos){
         if(gpuVendor.find(logo) != std::string::npos){
-            m_vendorLogo->setImagePixmap(QPixmap(QString(":/images/") + QString::fromStdString(logo)));
+            m_vendorLogo->setImagePixmap(QPixmap(QString(":/images/") + toQString(logo)));
             break;
         }
     }

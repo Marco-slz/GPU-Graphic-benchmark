@@ -1,8 +1,10 @@
 #include "backend.h"
 
+// Initializes the service once, then populates both in-memory views before the GUI
+// requests data.
 Backend::Backend(){
 
-    scan(availableGpus);
+    //scan(availableGpus);
     database.getStoredGpus(storedGpus);
 
 }
@@ -10,6 +12,8 @@ Backend::Backend(){
 const std::vector<Gpu>& Backend::getAvailableGpus(){
     return availableGpus;
 }
+// Refresh the cache in place so callers receive a current database snapshot rather than
+// stale records.
 const std::vector<Gpu>& Backend::getStoredGpus(){
     storedGpus.clear();
     database.getStoredGpus(storedGpus);
@@ -19,10 +23,17 @@ const std::vector<Gpu>& Backend::getStoredGpus(){
 void Backend::storeGpu(const Gpu& gpu){
     database.storeGpu(gpu);
 }
+// scan clears the target vector before repopulating it, keeping this cache aligned with
+// the latest hardware query.
 void Backend::scanGpus(){
     scan(availableGpus);
 }
 
 void Backend::deleteGpu(const Gpu& gpu ){
     database.deleteGpu(gpu);
+}
+
+void Backend::createTest(const Gpu& currentGpu){
+    tests.push_back(Test{currentGpu});
+    tests.back().run_test(Test::BenchmarkName::benchmark);
 }

@@ -3,8 +3,9 @@
 #include <QWidget>
 #include <QString>
 #include "SphereWidget.h"
+#include "sphere_test_result.h"
 
-class Backend; // Keep your existing Backend include if you already have one
+class Backend;
 
 class TestParameters : public QWidget {
     Q_OBJECT
@@ -12,8 +13,11 @@ class TestParameters : public QWidget {
 public:
     explicit TestParameters(Backend &backend, QWidget *parent = nullptr);
 
+signals:
+    void sphereTestFinished(const SphereTestSummary &summary);
+
 private:
     Backend &backend;
-    QString m_title = "Test Parameters"; // Keep your existing m_title initialization
+    QString m_title = "Test Parameters";
     SphereWidget *m_sphereWidget = nullptr;
 };

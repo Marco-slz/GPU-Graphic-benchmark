@@ -1,12 +1,16 @@
-// message_dialog.h
 #pragma once
 
 #include <QMessageBox>
 #include <QWidget>
 
+/**
+ * Stateless helper for displaying consistently styled, modal informational dialogs.
+ */
 class MessageDialog
 {
 public:
+    /// Shows an informational QMessageBox using the supplied parent, title, and message.
+    /// exec() blocks until the user dismisses the dialog.
     static void showInfo(QWidget* parent,
                          const QString& title,
                          const QString& text)
@@ -24,6 +28,7 @@ public:
             "padding: 6px 16px; border-radius: 4px; }"
             "QPushButton:hover { background-color: #3674d9; }"
         );
+        // Use a modal dialog so the message remains visible until the user acknowledges it.
         box.exec();
     }
 };

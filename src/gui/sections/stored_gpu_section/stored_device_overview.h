@@ -1,4 +1,3 @@
-// Declares the panel that presents a GPU image and basic device fields.
 #pragma once
 
 #include "backend.h"
@@ -6,16 +5,25 @@
 #include <QPixmap>
 #include <QtWidgets>
 
-// Overview widget for a GPU's identifying and specification information.
+/**
+ * Read-only detail view for a saved GPU with a delete action. The Backend and current-index
+ * reference are borrowed from the parent page.
+ */
 class StoredDeviceOverview : public QWidget
 {
     Q_OBJECT
   signals: 
+    /// Emitted only after the selected GPU has been deleted successfully and the view has
+    /// been reset.
     void gpuDeleted();
   public:
+    /// Constructs the saved-device detail panel and its delete action.
     StoredDeviceOverview(Backend &backend, int& currentGpuIndex, QWidget *parent = nullptr);
+    /// Displays the persisted GPU at the supplied result position and enables deletion.
     void updateValues(int gpuPosition);
   private:
+    /// Clears the displayed record and disables the delete action until another GPU is
+    /// selected.
     void reset();
     Backend &backend;
     const QString m_title = "GPU Overview";
@@ -28,5 +36,7 @@ class StoredDeviceOverview : public QWidget
     QLabel* gpuName;
     QTextEdit* gpuDescription;
     QPushButton* deleteButton;
+    /// Borrowed selection state shared with StoredGpuSection and read by the delete
+    /// callback.
     int& m_currentGpuIndex;
 };

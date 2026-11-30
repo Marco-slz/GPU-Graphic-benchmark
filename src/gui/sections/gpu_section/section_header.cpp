@@ -1,11 +1,9 @@
-// Builds the GPU details heading from labels, icons, and nested layouts.
 #include "section_header.h"
+#include "qt_conversions.h"
 
-
-Header::Header(Backend &backend, int& currentGpuIndex, QWidget *parent)
-    : QWidget(parent), backend(backend), m_currentGpuIndex{currentGpuIndex}
+Header::Header(Backend &backend, Gpu& currentGpu, QWidget *parent)
+    : QWidget(parent), backend(backend), m_currentGpu{currentGpu}
 {
-    // Permit the widget's background to be styled through Qt stylesheets.
     setAttribute(Qt::WA_StyledBackground, true);
 
     auto *mainLayout = new QHBoxLayout(this);
@@ -13,7 +11,6 @@ Header::Header(Backend &backend, int& currentGpuIndex, QWidget *parent)
     rightLayout = new QVBoxLayout();
     auto *leftLayout = new QVBoxLayout();
 
-    // Create labels and image widgets for the heading's content.
     auto *titleLabel = new QLabel(m_title);
     titleLabel->setObjectName("titleLabel");
     auto *descriptionLabel = new QLabel(m_description);
@@ -26,8 +23,6 @@ Header::Header(Backend &backend, int& currentGpuIndex, QWidget *parent)
 
     m_vendorLogo = new ImageLabel();
     m_vendorLogo->setImagePixmap(QPixmap(""));
-    // Place the section icon beside left-aligned text and right-aligned
-    // branding.
     mainLayout->addWidget(sectionIcon, 1);
     mainLayout->addLayout(leftLayout, 10);
     mainLayout->setAlignment(leftLayout, Qt::AlignLeft);
@@ -45,19 +40,21 @@ Header::Header(Backend &backend, int& currentGpuIndex, QWidget *parent)
                         "#descriptionLabel {font-size: 15px}");
 }
 
-void Header::updateValues(int gpuPosition){
+void Header::updateValues(Gpu currentGpu){
+    m_gpuName->setText(toQString(currentGpu.get_model()));
 
-    auto* currentGpu = new Gpu(backend.getAvailableGpus()[gpuPosition]);
-    m_gpuName->setText(QString::fromStdString(currentGpu->get_model()));
-
-    std::string gpuVendor = currentGpu->get_vendor();
+    std::string gpuVendor = currentGpu.get_vendor();
+    // Normalize safely through unsigned char before std::tolower, avoiding undefined
+    // behavior for negative signed-char values.
     std::transform(gpuVendor.begin(), gpuVendor.end(), gpuVendor.begin(),
     [](unsigned char c) {
         return std::tolower(c);
     });
+    // Use substring matching because OpenCL vendor strings often include company suffixes
+    // beyond the logo key.
     for(std::string logo : logos){
         if(gpuVendor.find(logo) != std::string::npos){
-            m_vendorLogo->setImagePixmap(QPixmap(QString(":/images/") + QString::fromStdString(logo)));
+            m_vendorLogo->setImagePixmap(QPixmap(QString(":/images/") + toQString(logo)));
             break;
         }
     }

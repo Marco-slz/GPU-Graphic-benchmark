@@ -1,4 +1,3 @@
-// Creates the available content pages and selects a page when requested.
 #include "sections.h"
 
 Sections::Sections(Backend &backend, QWidget *parent)
@@ -6,14 +5,13 @@ Sections::Sections(Backend &backend, QWidget *parent)
 {
 
     availableGpu = new GpuSection(backend);
-    // Register the GPU page and a temporary placeholder page in the stack.
     storedGpu = new StoredGpuSection(backend);
+    // The insertion order defines the page indexes used by Sidebar navigation.
     this->addWidget(availableGpu);
     this->addWidget(storedGpu);
 }
 
 void Sections::changeSection(int section)
 {
-    // Show the page at the requested stack index.
     this->setCurrentIndex(section);
 }

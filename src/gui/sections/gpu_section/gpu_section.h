@@ -1,4 +1,3 @@
-// Declares the GPU section that combines its heading and device overview.
 #pragma once
 #include "device_overview.h"
 #include "gpu_selector.h"
@@ -7,10 +6,15 @@
 #include "test_parameters.h"
 #include <QPixmap>
 #include <QtWidgets>
-// Main content widget for the selected GPU section.
+#include "gpu.h"
+/**
+ * Available-GPU page that coordinates selection, device details, branding, and the test-
+ * parameter panel. Its children share the parent-owned current selection index.
+ */
 class GpuSection : public QWidget
 {
   public:
+    /// Builds the available-GPU page and wires selector events to its detail widgets.
     GpuSection(Backend &backend, QWidget *parent = nullptr);
 
   private:
@@ -21,5 +25,6 @@ class GpuSection : public QWidget
     QVBoxLayout *mainLayout;
     GpuSelector *gpuSelector;
     TestParameters *testParameters; 
-    int currentGpuIndex = -1;
+    /// No GPU is selected until the selector emits an index.
+    Gpu currentGpu;
 };

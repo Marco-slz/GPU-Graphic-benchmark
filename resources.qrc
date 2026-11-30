@@ -1,3 +1,4 @@
+<!-- Registers application assets in Qt’s compiled resource system. Resource prefixes group icons, images, the GPU model, and the SQL schema for stable lookup through Qt resource paths. -->
 <RCC>
     <qresource prefix="/icons">
         <file alias="statistics">assets/icons/chart-column.svg</file>
