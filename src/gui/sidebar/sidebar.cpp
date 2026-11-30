@@ -29,6 +29,8 @@ Sidebar::Sidebar(QWidget *parent) : QWidget(parent)
             [this]() { emit sectionRequested(0); });
     connect(settings_button, &QPushButton::clicked, this,
             [this]() { emit sectionRequested(1); });
+    connect(statistics_button, &QPushButton::clicked, this,
+            [this]() { emit sectionRequested(2); });
     connect(exit_button, &QPushButton::clicked, this,
             [this]() { emit exitRequested(); });
 }
