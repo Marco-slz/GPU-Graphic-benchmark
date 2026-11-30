@@ -1,4 +1,5 @@
 #include "database_management.h"
+#include "qt_conversions.h"
 #include <QFile>
 #include <QSqlError>
 #include <stdexcept>
@@ -80,11 +81,11 @@ void DatabaseManager::storeGpu(const Gpu &gpu)
                   ":model, :vendor)");
 
     query.bindValue(":device_type", "GPU");
-    query.bindValue(":device_name", QString::fromStdString(gpu.get_name()));
+    query.bindValue(":device_name", toQString(gpu.get_name()));
     query.bindValue(":device_description",
-                    QString::fromStdString(gpu.get_description()));
-    query.bindValue(":model", QString::fromStdString(gpu.get_model()));
-    query.bindValue(":vendor", QString::fromStdString(gpu.get_vendor()));
+                    toQString(gpu.get_description()));
+    query.bindValue(":model", toQString(gpu.get_model()));
+    query.bindValue(":vendor", toQString(gpu.get_vendor()));
     if (!query.exec())
     {
         db.rollback();

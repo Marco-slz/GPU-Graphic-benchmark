@@ -6,6 +6,7 @@
 #include "test_parameters.h"
 #include <QPixmap>
 #include <QtWidgets>
+#include "gpu.h"
 /**
  * Available-GPU page that coordinates selection, device details, branding, and the test-
  * parameter panel. Its children share the parent-owned current selection index.
@@ -25,5 +26,5 @@ class GpuSection : public QWidget
     GpuSelector *gpuSelector;
     TestParameters *testParameters; 
     /// No GPU is selected until the selector emits an index.
-    int currentGpuIndex = -1;
+    Gpu currentGpu;
 };

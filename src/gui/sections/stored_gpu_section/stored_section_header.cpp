@@ -1,5 +1,5 @@
 #include "stored_section_header.h"
-
+#include "qt_conversions.h"
 
 StoredHeader::StoredHeader(Backend &backend, int& currentGpuIndex, QWidget *parent)
     : QWidget(parent), backend(backend), m_currentGpuIndex{currentGpuIndex}
@@ -43,7 +43,7 @@ StoredHeader::StoredHeader(Backend &backend, int& currentGpuIndex, QWidget *pare
 void StoredHeader::updateValues(int gpuPosition){
 
     auto* currentGpu = new Gpu(backend.getStoredGpus()[gpuPosition]);
-    m_gpuName->setText(QString::fromStdString(currentGpu->get_model()));
+    m_gpuName->setText(toQString(currentGpu->get_model()));
 
     std::string gpuVendor = currentGpu->get_vendor();
     // Normalize safely before case-insensitive substring matching of vendor names.
@@ -54,7 +54,7 @@ void StoredHeader::updateValues(int gpuPosition){
     // Match the normalized OpenCL vendor text against known resource aliases.
     for(std::string logo : logos){
         if(gpuVendor.find(logo) != std::string::npos){
-            m_vendorLogo->setImagePixmap(QPixmap(QString(":/images/") + QString::fromStdString(logo)));
+            m_vendorLogo->setImagePixmap(QPixmap(QString(":/images/") + toQString(logo)));
             break;
         }
     }

@@ -1,13 +1,16 @@
 #pragma once
-
-#include <QVariant>
+#include <QString>
+#include <string>
 #include <type_traits>
 
-template <typename To, typename From>
-To convertValue(const From& value) {
-    if constexpr (std::is_same_v<To, QVariant>) {
-        return QVariant::fromValue(value);
-    } else {
-        return value.template value<To>();
-    }
+template <typename T>
+    requires std::is_arithmetic_v<T>
+QString toQString(T value)
+{
+    return QString::number(value);
+}
+
+inline QString toQString(const std::string& value)
+{
+    return QString::fromStdString(value);
 }

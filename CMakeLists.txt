@@ -26,10 +26,15 @@ qt_add_executable(test
     src/backend/database_management/database_management.h
     src/backend/backend.cpp
     src/backend/backend.h
+    src/backend/qt_conversions.h
     src/backend/gpu_scanner/gpu_scanner.cpp
     src/backend/gpu_scanner/gpu_scanner.h
     src/backend/gpu_benchmark/benchmark.h
     src/backend/gpu_benchmark/benchmark.cpp
+    src/backend/gpu_benchmark/benchmark_test.h
+    src/backend/gpu_benchmark/benchmark_test.cpp
+    src/backend/test/test.h
+    src/backend/test/test.cpp
     src/gui/main_window/main_window.cpp
     src/gui/main_window/main_window.h
     src/gui/components/image_label.cpp
@@ -70,6 +75,7 @@ target_include_directories(test PRIVATE
     src/backend/devices
     src/backend/database_management
     src/backend/gpu_scanner
+    src/backend/test
     src/gui/main_window
     src/gui
     src/gui/sidebar

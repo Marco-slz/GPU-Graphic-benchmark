@@ -32,3 +32,8 @@ void Backend::scanGpus(){
 void Backend::deleteGpu(const Gpu& gpu ){
     database.deleteGpu(gpu);
 }
+
+void Backend::createTest(const Gpu& currentGpu){
+    tests.push_back(Test{currentGpu});
+    tests.back().run_test(Test::BenchmarkName::benchmark);
+}

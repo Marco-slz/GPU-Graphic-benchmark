@@ -1,5 +1,5 @@
 #include "slider.h"
-
+#include "qt_conversions.h"
 #include <QHBoxLayout>
 #include <stdexcept>
 
@@ -18,7 +18,7 @@ Slider::Slider(const QString& name,
 
     auto* nameLabel = new QLabel(name, this);
     m_slider = new QSlider(Qt::Horizontal, this);
-    m_valueLabel = new QLabel(QString::number(initialValue), this);
+    m_valueLabel = new QLabel(toQString(initialValue), this);
 
     m_slider->setRange(minimum, maximum);
     m_slider->setSingleStep(step);
@@ -44,7 +44,7 @@ Slider::Slider(const QString& name,
 
     connect(m_slider, &QSlider::valueChanged, this,
             [this](int newValue) {
-                m_valueLabel->setText(QString::number(newValue));
+                m_valueLabel->setText(toQString(newValue));
             });
 }
 

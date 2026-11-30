@@ -1,5 +1,5 @@
 #include "gpu_scanner.h"
-
+#include "qt_conversions.h"
 // Start with an empty result so a failed or empty scan cannot leave stale GPUs visible.
 void scan(std::vector<Gpu>& availableGpus)
 {

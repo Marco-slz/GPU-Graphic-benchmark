@@ -5,6 +5,7 @@
 class Benchmark
 {
   public:
+    virtual ~Benchmark() = default;
     Benchmark(std::chrono::milliseconds time, std::chrono::milliseconds timeInterval);
     virtual std::string name() const = 0;
     void run();

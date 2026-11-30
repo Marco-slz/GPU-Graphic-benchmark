@@ -3,15 +3,15 @@
 // Compose the selector, heading, overview, and test panel; the current index is shared
 // so selection and detail widgets stay synchronized.
 GpuSection::GpuSection(Backend &backend, QWidget *parent)
-    : QWidget{parent}, backend(backend)
+    : QWidget{parent}, backend(backend), currentGpu{"", "", false}
 {
 
-    header = new Header(backend, currentGpuIndex, this);
+    header = new Header(backend, currentGpu, this);
     header->setObjectName("header");
     header->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     header->setFixedHeight(150);
 
-    gpuOverview = new DeviceOverview(backend, currentGpuIndex, this);
+    gpuOverview = new DeviceOverview(backend, currentGpu, this);
     gpuOverview->setObjectName("gpuOverview");
     gpuOverview->setFixedWidth(500);
     
@@ -48,9 +48,13 @@ GpuSection::GpuSection(Backend &backend, QWidget *parent)
     // Record the selected position before forwarding the same signal to dependent detail
     // widgets.
     connect(gpuSelector, &GpuSelector::gpuRequested, this, [this](int index){
-        currentGpuIndex = index;
+        currentGpu = this->backend.getAvailableGpus()[index];
     });
     // Refresh the device properties and header from the selected available-list position.
-    connect(gpuSelector, &GpuSelector::gpuRequested, gpuOverview, &DeviceOverview::updateValues);
-    connect(gpuSelector, &GpuSelector::gpuRequested, header, &Header::updateValues);
+    connect(gpuSelector, &GpuSelector::gpuRequested, this, [this](int index){
+        gpuOverview->updateValues(currentGpu);
+    });
+    connect(gpuSelector, &GpuSelector::gpuRequested, this, [this](int index){
+        header->updateValues(currentGpu);
+    });
 }

@@ -1,8 +1,8 @@
 #include "section_header.h"
+#include "qt_conversions.h"
 
-
-Header::Header(Backend &backend, int& currentGpuIndex, QWidget *parent)
-    : QWidget(parent), backend(backend), m_currentGpuIndex{currentGpuIndex}
+Header::Header(Backend &backend, Gpu& currentGpu, QWidget *parent)
+    : QWidget(parent), backend(backend), m_currentGpu{currentGpu}
 {
     setAttribute(Qt::WA_StyledBackground, true);
 
@@ -40,12 +40,10 @@ Header::Header(Backend &backend, int& currentGpuIndex, QWidget *parent)
                         "#descriptionLabel {font-size: 15px}");
 }
 
-void Header::updateValues(int gpuPosition){
+void Header::updateValues(Gpu currentGpu){
+    m_gpuName->setText(toQString(currentGpu.get_model()));
 
-    auto* currentGpu = new Gpu(backend.getAvailableGpus()[gpuPosition]);
-    m_gpuName->setText(QString::fromStdString(currentGpu->get_model()));
-
-    std::string gpuVendor = currentGpu->get_vendor();
+    std::string gpuVendor = currentGpu.get_vendor();
     // Normalize safely through unsigned char before std::tolower, avoiding undefined
     // behavior for negative signed-char values.
     std::transform(gpuVendor.begin(), gpuVendor.end(), gpuVendor.begin(),
@@ -56,7 +54,7 @@ void Header::updateValues(int gpuPosition){
     // beyond the logo key.
     for(std::string logo : logos){
         if(gpuVendor.find(logo) != std::string::npos){
-            m_vendorLogo->setImagePixmap(QPixmap(QString(":/images/") + QString::fromStdString(logo)));
+            m_vendorLogo->setImagePixmap(QPixmap(QString(":/images/") + toQString(logo)));
             break;
         }
     }

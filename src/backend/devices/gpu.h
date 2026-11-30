@@ -1,6 +1,7 @@
 #pragma once
 #include "device.h"
 
+
 /**
  * GPU device model that extends common identity and metadata with memory and clock
  * specifications. Scanner-created records may omit user metadata and persisted identifiers.
@@ -24,7 +25,7 @@ class Gpu : public Device
     unsigned long long get_clockSpeed() const;
     /// Reports whether the OpenCL device exposes unified host/device memory.
     bool get_unifiedMemory () const;
-    // setters.
+    // setters.;
   private:
     /// Reported global memory capacity in bytes.
     unsigned long long m_vramCapacity;

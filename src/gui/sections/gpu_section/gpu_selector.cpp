@@ -1,4 +1,5 @@
 #include "gpu_selector.h"
+#include "qt_conversions.h"
 #include "message_dialog.h"
 GpuSelector::GpuSelector(Backend &backend, QWidget *parent)
     : QWidget(parent), backend(backend)
@@ -44,7 +45,7 @@ void GpuSelector::updateValues(const std::vector<Gpu> &labels)
     availableGpus.clear();
     for (size_t i = 0; i < labels.size(); i++)
     {
-        auto *button = addButton(QString::fromStdString(labels[i].get_model()));
+        auto *button = addButton(toQString(labels[i].get_model()));
         availableGpus.push_back(button);
         connect(button, &QPushButton::clicked, this,
                 // Capture the current list position by value so the click reports the button’s own

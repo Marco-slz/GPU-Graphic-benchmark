@@ -2,6 +2,7 @@
 
 #include "backend.h"
 #include "image_label.h"
+#include "gpu.h"
 #include <QPixmap>
 #include <QtWidgets>
 
@@ -15,9 +16,9 @@ class DeviceOverview : public QWidget
     Q_OBJECT
   public:
     /// Builds the overview and save form for the available-GPU page.
-    DeviceOverview(Backend &backend, int& currentGpuIndex, QWidget *parent = nullptr);
+    DeviceOverview(Backend &backend, Gpu& currentGpu, QWidget *parent = nullptr);
     /// Displays the GPU at the supplied available-list position and enables metadata entry.
-    void updateValues(int gpuPosition);
+    void updateValues(Gpu currentGpu);
   private:
     Backend &backend;
     const QString m_title = "GPU Overview";
@@ -28,7 +29,7 @@ class DeviceOverview : public QWidget
     QLabel* baseClock;
     QLabel* unifiedMemory;
     /// Borrowed selection state shared with GpuSection and read by the save callback.
-    int& m_currentGpuIndex;
+    Gpu& m_currentGpu;
     QPushButton* saveButton;
     QLineEdit* gpuName;
     QTextEdit* gpuDescription;

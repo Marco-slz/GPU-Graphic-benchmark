@@ -1,5 +1,6 @@
 #include "stored_device_overview.h"
 #include "message_dialog.h"
+#include "qt_conversions.h"
 
 StoredDeviceOverview::StoredDeviceOverview(Backend &backend,
                                            int &currentGpuIndex,
@@ -99,19 +100,19 @@ void StoredDeviceOverview::updateValues(int gpuPosition)
     deleteButton->setEnabled(true);
     // Read the selected saved record and format its numeric properties for display.
     auto *currentGpu = new Gpu(backend.getStoredGpus()[gpuPosition]);
-    vendor->setText(QString::fromStdString(currentGpu->get_vendor()));
-    model->setText(QString::fromStdString(currentGpu->get_model()));
+    vendor->setText(toQString(currentGpu->get_vendor()));
+    model->setText(toQString(currentGpu->get_model()));
     // Convert bytes to GiB for display without changing the persisted capacity.
-    vram->setText(QString::number(currentGpu->get_vramCapacity() /
+    vram->setText(toQString(currentGpu->get_vramCapacity() /
                                   (1024.0 * 1024 * 1024)) +
                   " GiB");
     // Convert the stored MHz value to GHz for the label.
-    baseClock->setText(QString::number(currentGpu->get_clockSpeed() / 1000.0) +
+    baseClock->setText(toQString(currentGpu->get_clockSpeed() / 1000.0) +
                        " GHz");
     unifiedMemory->setText(currentGpu->get_unifiedMemory() ? "TRUE" : "FALSE");
-    gpuName->setText(QString::fromStdString(currentGpu->get_name()));
+    gpuName->setText(toQString(currentGpu->get_name()));
     gpuDescription->setPlainText(
-        QString::fromStdString(currentGpu->get_description()));
+        toQString(currentGpu->get_description()));
 }
 
 void StoredDeviceOverview::reset(){

@@ -1,5 +1,6 @@
 #include "stored_gpu_selector.h"
 #include "message_dialog.h"
+#include "qt_conversions.h"
 StoredGpuSelector::StoredGpuSelector(Backend &backend, QWidget *parent)
     : QWidget(parent), backend(backend)
 {
@@ -45,7 +46,7 @@ void StoredGpuSelector::updateValues(const std::vector<Gpu> &labels)
     availableGpus.clear();
     for (size_t i = 0; i < labels.size(); i++)
     {
-        auto *button = addButton(QString::fromStdString(labels[i].get_name()));
+        auto *button = addButton(toQString(labels[i].get_name()));
         availableGpus.push_back(button);
         connect(button, &QPushButton::clicked, this,
                 // Capture each button’s position by value to report the correct record when clicked.

@@ -1,10 +1,11 @@
 #include "device_overview.h"
 #include "message_dialog.h"
+#include "qt_conversions.h"
 #include <stdexcept>
 
-DeviceOverview::DeviceOverview(Backend &backend, int &currentGpuIndex,
+DeviceOverview::DeviceOverview(Backend &backend, Gpu &currentGpu,
                                QWidget *parent)
-    : QWidget(parent), backend(backend), m_currentGpuIndex{currentGpuIndex}
+    : QWidget(parent), backend(backend), m_currentGpu{currentGpu}
 {
     setAttribute(Qt::WA_StyledBackground, true);
 
@@ -63,17 +64,14 @@ DeviceOverview::DeviceOverview(Backend &backend, int &currentGpuIndex,
         {
             try
             {
-                // Copy the selected scanner result so the user’s metadata is applied to a value that
-                // can be validated and persisted.
-                Gpu gpu = this->backend.getAvailableGpus()[m_currentGpuIndex];
                 // Run domain validation before attempting database writes; invalid metadata is handled
                 // separately below.
-                gpu.set_name(gpuName->text().toStdString());
-                gpu.set_description(
+                m_currentGpu.set_name(gpuName->text().toStdString());
+                m_currentGpu.set_description(
                     gpuDescription->toPlainText().toStdString());
                 // Persistence is transactional in DatabaseManager, so success here means both device
                 // and property rows were committed.
-                this->backend.storeGpu(gpu);
+                this->backend.storeGpu(m_currentGpu);
 
                 MessageDialog::showInfo(this, "Message",
                                         "The GPU was succesfully saved.");
@@ -103,7 +101,7 @@ DeviceOverview::DeviceOverview(Backend &backend, int &currentGpuIndex,
         });
 }
 
-void DeviceOverview::updateValues(int gpuPosition)
+void DeviceOverview::updateValues(Gpu currentGpu)
 {
     gpuName->clear();
     gpuDescription->clear();
@@ -112,16 +110,15 @@ void DeviceOverview::updateValues(int gpuPosition)
     gpuDescription->setReadOnly(false);
     // Format display values from the selected GPU while keeping the underlying scanner
     // record unchanged.
-    auto *currentGpu = new Gpu(backend.getAvailableGpus()[gpuPosition]);
-    vendor->setText(QString::fromStdString(currentGpu->get_vendor()));
-    model->setText(QString::fromStdString(currentGpu->get_model()));
+    vendor->setText(toQString(currentGpu.get_vendor()));
+    model->setText(toQString(currentGpu.get_model()));
     // Convert bytes to GiB only for display; the stored model retains the raw OpenCL
     // capacity.
-    vram->setText(QString::number(currentGpu->get_vramCapacity() /
+    vram->setText(toQString(currentGpu.get_vramCapacity() /
                                   (1024.0 * 1024 * 1024)) +
                   " GiB");
     // Convert the reported MHz value to GHz for the label.
-    baseClock->setText(QString::number(currentGpu->get_clockSpeed() / 1000.0) +
+    baseClock->setText(toQString(currentGpu.get_clockSpeed() / 1000.0) +
                        " GHz");
-    unifiedMemory->setText(currentGpu->get_unifiedMemory() ? "TRUE" : "FALSE");
+    unifiedMemory->setText(currentGpu.get_unifiedMemory() ? "TRUE" : "FALSE");
 }

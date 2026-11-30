@@ -18,9 +18,9 @@ class Header : public QWidget
     Q_OBJECT
   public:
     /// Creates the heading using the parent page’s Backend and selection state.
-    Header(Backend &backend, int& currentGpuIndex, QWidget *parent = nullptr);
+    Header(Backend &backend, Gpu& currentGpu, QWidget *parent = nullptr);
     /// Refreshes the model label and vendor branding for the selected GPU position.
-    void updateValues(int gpuPosition);
+    void updateValues(Gpu currentGpu);
 
   private:
     /// Resource aliases supported by the vendor-logo lookup.
@@ -31,6 +31,6 @@ class Header : public QWidget
     QLabel* m_gpuName;
     ImageLabel* m_vendorLogo;
     Backend &backend;
-    int& m_currentGpuIndex;
+    Gpu& m_currentGpu;
     QVBoxLayout *rightLayout;
 };

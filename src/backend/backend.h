@@ -4,7 +4,7 @@
 #include "gpu.h"
 #include "gpu_scanner.h"
 #include <vector>
-
+#include "test.h"
 /**
  * Application-facing facade for GPU discovery and persistence. It owns the database service
  * and cached device collections. The vector objects remain owned by Backend; iterators and
@@ -24,7 +24,9 @@ class Backend{
         void storeGpu(const Gpu& gpu);
         /// Deletes a saved GPU using its persisted identifier.
         void deleteGpu(const Gpu& gpu);
+        void createTest(const Gpu& currentGpu);
     private:
+        std::vector <Test> tests;
         /// Owned persistence service; its connection is created with this Backend.
         DatabaseManager database;
         /// Latest OpenCL scan result; scanGpus replaces its contents.
